@@ -540,7 +540,7 @@ body.style-xhs {
   align-items: center;
   justify-content: center;
   gap: 0.75rem;
-  background: linear-gradient(165deg, #fdf9f4 0%, #f7eadf 100%);
+  background: linear-gradient(135deg,#a1c4fd,#c2e9fb);
 }
 .xhs-text-cover__title {
   font-family: var(--font-title);

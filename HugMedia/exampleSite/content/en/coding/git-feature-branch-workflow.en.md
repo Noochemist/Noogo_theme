@@ -1,5 +1,6 @@
 ---
 title: "Git Feature Branch Workflow: From Creation to Merge"
+translationKey: "git-branch-workflow"
 date: 2026-11-24
 slug: "git-feature-branch-workflow-en"
 tags: ["Git", "Development Workflow", "GitHub"]

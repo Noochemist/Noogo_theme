@@ -12,8 +12,10 @@ const prefersReducedMotion =
 
 /** swup v4 构造函数即会调用 enable()，注册链接拦截与 popstate 监听。 */
 const swup = new Swup({
-  // 只替换主内容容器，其余区域（顶栏/侧栏/页脚）保持不变
-  containers: ['#main-content'],
+  // 替换主内容容器；语言切换块必须一并通过容器随换页刷新——
+  // 其链接由服务端按「当前页」渲染，若 header 常驻不换页，会停留在上一次
+  // 整页加载时的旧上下文（如首页残留的 /en/、/ja/ 首页链接），导致切换误跳首页。
+  containers: ['#main-content', '[data-lang-switch]'],
   // 语言切换等涉及整页语言态(header/Hugo i18n)的链接走整页导航，跳过 SPA。
   // data-no-swup 是 swup v4 内置约定，双保险再显式声明。
   ignore: ['[data-no-swup]', '.lang-switch__item'],

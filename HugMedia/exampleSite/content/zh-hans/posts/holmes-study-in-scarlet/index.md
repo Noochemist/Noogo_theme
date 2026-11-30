@@ -42,4 +42,6 @@ categories: ["小说"]
 
 ## 图片演示
 
-![221B Baker Street](https://picsum.photos/seed/baker-street/800/450)
+{{<figure src="./holmes.jpg">}}
+
+![pic](./holmes.jpg)

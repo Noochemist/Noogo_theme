@@ -1,5 +1,6 @@
 ---
 title: "Git 分支开发工作流：从创建分支到合并"
+translationKey: "git-branch-workflow"
 date: 2026-11-25
 slug: "git-branch-workflow"
 tags: ["Git", "分支", "开发工作流"]
