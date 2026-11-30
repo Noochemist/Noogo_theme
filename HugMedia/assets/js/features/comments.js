@@ -58,17 +58,35 @@ function mountUtterances(el) {
   el.appendChild(s);
 }
 
-/** Giscus：GitHub Discussions 存评论，属性对齐 giscus.app 官方配置。 */
+/** Giscus：GitHub Discussions 存评论，属性对齐 giscus.app 官方配置。
+    i18nCommentShare 决定多语言评论的分立/合并（两态均 data-mapping="specific"，靠自定义
+    data-term 定位讨论，规避 GitHub 搜索「包含式」匹配导致的跨语言串台）：
+      off → 分立：term 内嵌语言标识（zh-hans-article/、en-article/），各语言讨论互不串台；
+      on  → 合并：term 为去语言前缀的路径（/article/），所有语言版本共享同一讨论。 */
 function mountGiscus(el) {
   const repo = el.dataset.commentsGiscusRepo;
   if (!repo) return;
+  const share = el.dataset.commentsI18nShare === 'on';
   const s = document.createElement('script');
   s.src = 'https://giscus.app/client.js';
   s.setAttribute('data-repo', repo);
   s.setAttribute('data-repo-id', el.dataset.commentsGiscusRepoid || '');
   s.setAttribute('data-category', el.dataset.commentsGiscusCategory || 'General');
   s.setAttribute('data-category-id', el.dataset.commentsGiscusCategoryid || '');
-  s.setAttribute('data-mapping', 'pathname');
+  /* GitHub 讨论搜索是「包含式」模糊匹配，直接按 URL/pathname 建标题会在语言间串台，
+     故统一 data-mapping="specific"，用自定义 data-term 定位讨论。语言前缀直接从页面取
+     <html lang>（本主题即语言键，与 URL 前缀一致），不再经挂载点传值。 */
+  s.setAttribute('data-mapping', 'specific');
+  const lang = document.documentElement.lang || '';
+  const p = window.location.pathname;
+  const prefix = lang ? `/${lang}` : '';
+  const base = prefix && (p === prefix || p.startsWith(`${prefix}/`))
+    ? (p === prefix ? '/' : p.slice(prefix.length))
+    : p;
+  /* i18nCommentShare 分立（off）：term 内嵌语言标识（zh-hans-article/、en-article/），
+     各语言讨论互相独立；合并（on）：term 为去语言前缀的路径（/article/），各语言版本共享同一讨论。 */
+  const term = !share && lang ? `${lang}-${base.slice(1)}` : base;
+  s.setAttribute('data-term', term);
   s.setAttribute('data-strict', '0');
   s.setAttribute('data-reactions-enabled', '1');
   s.setAttribute('data-emit-metadata', '0');

@@ -52,6 +52,8 @@ layouts/
   - **自定义语言字段必须放 `[languages.xx.params]`**：点语法访问 `site.Language.shortLabel` 会报错 `can't evaluate field …`；须用 `site.Language.Params.shortLabel` 读。
   - 两级回退：触发按钮 `Params.shortLabel | default label`，下拉固定显示 label 全称。
   - 触发按钮 `white-space:nowrap; flex-shrink:0` 防折行；≤600px 仅隐藏触发钮 label，下拉项文字始终可见。
+- **语言切换目标解析（`_partials/pages/lang-target.html`）**：切换菜单遍历 `hugo.Sites`，各目标语言链接由 `lang-target` 三级解析——① `.AllTranslations` 自动配对（同 `translationKey` 或同相对路径）；② 未命中按「文件路径去扩展名 + 目标站点 `GetPage`」兜底（束内页 `posts/x/index.md` 退为 `posts/x`，同路径命中束或平铺 `posts/x.md`），兼容异构对译（示例站 `guwen-yueyanglou`/`holmes-study-in-scarlet` 即 zh-hans 束、余语言平铺）；③ 仍无 → 该语言首页。**目标确定可预期：有对应文章跳对应文章页、无对应跳首页**。
+- **对译约定**：优先保持两语相对路径一致（自动配对即命中）；**同 basename 的束↔平铺异构（`index.md` ↔ `.md`）亦属自动配对范畴、无需 `translationKey`**；仅当文件名不同的语义对译才须显式加 `translationKey`，否则自动配对与结构兜底都无法识别、会落回首页。
 
 ### 3.1 导航图标（通用 + 风格专属两层回退）
 - `assets/icons/nav/` 存**所有风格通用**图标，文件名 = 菜单项 `identifier`（home/posts/about/coding/…）。
@@ -72,6 +74,7 @@ layouts/
 - 无障碍：`baseof.html` 顶部 `skip-link` 跳主内容。
 - 暗黑：功能启用/配置由 `partialCached features-enabled.html` / `features-config.html` 输出到 `<html data-features/data-config>`。
 - SPA（swup v4）：`#main-content` 容器 + 过渡动画；换页后广播 `theme:content-replaced`，动态模块据此重挂。
+  - **header 常驻 ⇒ 依赖「当前页上下文」的 header 区块必须进 swup 容器随换页刷新**：语言切换块 `[data-lang-switch]` 的链接由服务端按当前页渲染，若只在 `#main-content` 单容器下 SPA 换页，会残留上一整页加载时的旧链接（首页残留 `/en/`、`/ja/` 等首页链接 → 文章页切语言误跳各语言首页；或残留旧文章链接 → 误跳旧文章）；故 `containers: ['#main-content', '[data-lang-switch]']`。规则：凡 header 内由页面上下文（`.RelPermalink`/active 状态）生成的区块，一律加入 swup 容器，勿依赖 JS 事后改写。
 - 公式/图表：KaTeX/Mermaid 客户端渲染库与初始化监听置于 `<head>` 全站注入（仅受 `features.math/mermaid` 全局开关，**不再按页面 `math` 前件条件**），且必须在 swup 容器 `#main-content` 之外。原因：swup 换页以 innerHTML 替换容器，内嵌 `<script>/<link>` 不会执行；放容器内必然「首次打开不显示、刷新才出」（2026-11-25 修复）。首次渲染靠 `DOMContentLoaded`，SPA 换页靠 `theme:content-replaced`。
 - 搜索（Pagefind 1.6.0）：`exampleSite/pagefind.yml` 限定 `**/{posts,projects}/*/index.html`，只索引文章目录、结果按文章去重；`search` 开关或 `npm run build` 串联。
 - 高亮（双轨）：① Pagefind `excerpt` 自带 `<mark>` 不可抹除；② 自定义 TreeWalker 对完整匹配词加 `search-ui__m-exact`。正文高亮用软底描边防干扰。
@@ -161,11 +164,17 @@ layouts/
   - `assets/js/features/comments.js`（主 bundle 常驻）：运行时 `appendChild` 注入第三方客户端——**runtime append 的 `<script>` 会正常执行**（区别于服务端渲染进 innerHTML）；首载与 `theme:content-replaced` 后重挂（注册进 `features/index.js` 的 `loadModule`/`MODULE_KEYS`/`rewire`，与 share 一致）。
 - **换页重挂须处理各方案生命周期**：swup 每次换页容器是全新 DOM，旧实例的全局监听/回调仍在——
   - disqus：脚本只注入一次，此后 `window.DISQUS.reset({reload:true, config})`（config 为函数，内 `this.page.url/identifier` 取当前 URL，勿缓存旧页）；
-  - utterances / giscus：client.js 幂等，直接在**新容器内**重 append 即可（giscus 需完整 `data-*` 属性组，`mapping` 用 `pathname`）；
+  - utterances / giscus：client.js 幂等，直接在**新容器内**重 append 即可（giscus 需完整 `data-*` 属性组，`data-mapping` 恒为 `specific`，`data-term` 视 `i18nCommentShare` 而定，见下）；
   - twikoo：先 `twikoo.destroy(elId)` 再 `twikoo.init({envId, el})`，CDN 脚本全局去重加载（Set 缓存）；
   - waline：先销毁旧实例（`instance.destroy()`）并清空容器，再 `Waline.init({el, serverURL, lang})`。
 - **配置集中** `[params.comments]`，provider 值与注释文法同步维护；功能开关走 `[params.features].comments`（`features-enabled.html` 自动带出到 `data-features`）。
 - **giscus 语言必须归一化**：Hugo 语言键（`zh-hans/zh-hant`）不是 giscus 白名单标签（仅 `zh-CN/zh-TW` 等 BCP47 大驼峰），直接透传会生成 `giscus.app/zh-hans/widget` 无效 src → iframe 空白。注入前映射 `zh-hans→zh-CN`、`zh-hant→zh-TW`，其余语言照传；**不要**为此改动站点全局 `languageCode`/`<html lang>`。
+- **多语言评论分立/合并（`i18nCommentShare`，评论系统公共参数；当前仅 giscus 已实现，其余留日后实现）**：Hugo 各语言 URL 仅差语言前缀，直接让 giscus 按 URL/pathname 建讨论时，GitHub 搜索的「包含式」模糊匹配会让语言间串台 → **`data-mapping` 恒为 `specific`**，讨论定位交给自定义 `data-term`：
+  - `"off"`（分立，默认）→ `data-term` = `<语言键>-<去语言前缀的路径>`（如 `/zh-hans/p`→`zh-hans-p、/en/p`→`en-p`）——语言标识内嵌 term，各语言讨论互不相同、互不串台；
+  - `"on"`（合并）→ `data-term` = 去语言前缀的路径（`p`）——各语言版本运算结果一致 → 共享同一讨论。
+  - 语言前缀**直接取自页面** `document.documentElement.lang`（本主题 `<html lang>` 即语言键；`defaultContentLanguageInSubdir=false` 时默认语言页无前缀，其余语言 URL 前缀即语言键），**不再经挂载点传语言信息**。约束：站点不得设置与语言键不一致的 `languageCode`（否则 `<html lang>` ≠ URL 前缀，去前缀运算失效）。
+  - giscus 白名单语言是独立的最小关注点：`zh-hans→zh-CN` 等转换只在 data-lang 注入处本地做（见下条），不混入 term 计算。
+  - **两态不可在已产生讨论后切换配置**：合并态 term（`p`）会被「包含式」搜索匹配到分立态 term（`zh-hans-p`）的历史讨论标题，切换会造成讨论错挂。
 - **giscus 默认 `data-loading="lazy"` 依赖交叉观察器**，超长文章评论区在页面底部时观察不触发会长期空白；显式 `data-loading="eager"` 立即建 iframe。`data-input-position="top"` 让输入框置顶（仿 utterances 习惯）。
 
 ### 7.13 无限滚动实例存活断言（isLive / isConnected 守卫，infinite.js）

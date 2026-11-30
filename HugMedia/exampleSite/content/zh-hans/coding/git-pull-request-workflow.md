@@ -1,6 +1,7 @@
 ---
 title: "Git Pull Request 实战：从创建到合并"
 date: 2026-11-25
+author: Noo alchemist
 slug: "git-pull-request-workflow"
 tags: ["Git", "GitHub", "Pull Request", "代码审查"]
 categories: ["开发"]
@@ -38,7 +39,7 @@ git pull github main
 
 # 7. 同步其他远程
 git push gitee main
-git push gitlab main
+git push gitcode main
 
 # 8. 删除本地功能分支
 git branch -d feature/my-feature
@@ -47,7 +48,7 @@ git branch -d feature/my-feature
 git push github --delete feature/my-feature
 ```
 
-> 本文假设 `github` 是主要的 PR 和合并平台，`gitee`、`gitlab` 是用于同步的其他远程仓库。
+> 本文假设 `github` 是主要的 PR 和合并平台，`gitee`、`gitcode` 是用于同步的其他远程仓库。
 
 ---
 
@@ -94,7 +95,7 @@ PR 的主要作用：
 
 Git 本身提供分支、提交、合并等功能。
 
-Pull Request 则是 GitHub、GitLab 等平台提供的协作流程。
+Pull Request 则是 GitHub、GitCode 等平台提供的协作流程。
 
 Git 中的基础操作包括：
 
@@ -712,12 +713,12 @@ PR 更新
 ```text
 github
 gitee
-gitlab
+gitcode
 ```
 
 GitHub 是主要的 PR 平台。
 
-Gitee 和 GitLab 用于同步。
+Gitee 和 GitCode 用于同步。
 
 ### 9.1 PR 合并只会更新 GitHub
 
@@ -733,7 +734,7 @@ GitHub main
 
 ```text
 Gitee main
-GitLab main
+GitCode main
 ```
 
 不会自动更新。
@@ -748,7 +749,7 @@ flowchart TD
     D --> E["GitHub main 更新"]
     E --> F["Pull 到本地 main"]
     F --> G["Push 到 Gitee"]
-    F --> H["Push 到 GitLab"]
+    F --> H["Push 到 GitCode"]
 ```
 
 纯文本：
@@ -773,7 +774,7 @@ GitHub main 更新
       |
       +----> Push Gitee
       |
-      +----> Push GitLab
+      +----> Push GitCode
 ```
 
 ### 9.3 同步命令
@@ -791,7 +792,7 @@ git pull github main
 
 ```bash
 git push gitee main
-git push gitlab main
+git push gitcode main
 ```
 
 这样就将主分支更新同步到其他远程仓库。
@@ -846,7 +847,7 @@ git push github --delete feature/my-feature
 
 ```bash
 git push gitee --delete feature/my-feature
-git push gitlab --delete feature/my-feature
+git push gitcode --delete feature/my-feature
 ```
 
 ### 10.3 GitHub 上删除来源分支
@@ -877,7 +878,7 @@ feature/my-feature
 ```text
 github：主要 PR 平台
 gitee：同步远程
-gitlab：同步远程
+gitcode：同步远程
 ```
 
 ### 完整流程
@@ -893,7 +894,7 @@ flowchart TD
     G --> H["合并 PR"]
     H --> I["Pull GitHub main"]
     I --> J["Push Gitee main"]
-    I --> K["Push GitLab main"]
+    I --> K["Push GitCode main"]
     J --> L["清理 feature"]
     K --> L
 ```
@@ -929,7 +930,7 @@ Pull GitHub main
    |
    +----> Push Gitee
    |
-   +----> Push GitLab
+   +----> Push GitCode
    |
    v
 清理 feature
@@ -962,7 +963,7 @@ git pull github main
 
 # 同步其他远程
 git push gitee main
-git push gitlab main
+git push gitcode main
 
 # 删除本地功能分支
 git branch -d feature/my-feature
@@ -992,11 +993,11 @@ Pull Request 是代码整合、审查和记录的一种工作流程。
 
 一个仓库、一个 `main` 分支、一个功能分支，就可以完整使用 PR 工作流。
 
-对于同时维护 GitHub、Gitee 和 GitLab 的个人开发者，可以采用：
+对于同时维护 GitHub、Gitee 和 GitCode 的个人开发者，可以采用：
 
 - GitHub：主要开发和 PR 合并平台。
 - Gitee：同步仓库。
-- GitLab：同步仓库。
+- GitCode：同步仓库。
 
 PR 合并后，先更新本地 `main`，再推送到其他远程仓库。
 

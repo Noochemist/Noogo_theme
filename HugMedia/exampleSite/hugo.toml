@@ -14,6 +14,14 @@ defaultContentLanguage = 'zh-hans'
 [params]
   # avatar = "logo.png"
 
+# ── 作者卡片 ────────────────────────────────────────────
+  [params.author]
+    name        = "Noochemist"
+    avatar      = "/images/avatar.jpg"
+    bio         = "热爱分享，关注技术、设计与生活"
+    location    = "Earth"
+    email       = "me@example.org"
+
 # 功能开关：仅列出与主题默认不同的值
 [params.features]
   infiniteScroll = true
@@ -63,3 +71,16 @@ defaultContentLanguage = 'zh-hans'
   [security.node]
     [security.node.permissions]
       allowread = ['.', '../node_modules']
+
+[params.comments]
+    provider  = "giscus"
+    giscusRepo      = "Noochemist/blog-comments"
+    giscusRepoId    = "R_kgDOV8Xpsw"
+    giscusCategory  = "Announcements"
+    giscusCategoryId = "DIC_kwDOV8Xps84DL_0j"
+    # 多语言评论分立/合并（公共参数，当前仅 giscus 已实现）："off" 各语言评论独立互不串台；"on" 所有语言共享同一份讨论。
+    i18nCommentShare = "off"
+    utterancesRepo  = ""
+    twikooEnvId     = ""
+    walineServerUrl = ""
+    disqusShortname = "your-disqus-shortname"

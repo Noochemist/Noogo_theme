@@ -274,12 +274,18 @@ theme = "."
   #   twikoo     → twikooEnvId（自托管后端地址，如 Cloudflare Workers / Vercel）
   #   waline     → walineServerUrl（自托管后端地址，如 "https://comments.example.com"）
   #   disqus     → disqusShortname
+  # i18nCommentShare 控制多语言评论的分立/合并（评论系统公共参数，当前仅 giscus 已实现，
+  # 其余系统该特性留日后实现）：
+  #   "off" → 分立评论：各语言版本的讨论互相独立，互不串台（默认）
+  #   "on"  → 合并评论：所有语言版本的同一篇文章共享同一份讨论，
+  #           任一语言下的评论都会同步显示在所有语言页面
   [params.comments]
     provider  = "giscus"
-    giscusRepo      = "Noochemist/blog-comments"
-    giscusRepoId    = "R_kgDOV8Xpsw"
-    giscusCategory  = "Announcements"
-    giscusCategoryId = "DIC_kwDOV8Xps84DL_0j"
+    giscusRepo      = ""
+    giscusRepoId    = ""
+    giscusCategory  = ""
+    giscusCategoryId = ""
+    i18nCommentShare = "off"
     utterancesRepo  = ""
     twikooEnvId     = ""
     walineServerUrl = ""

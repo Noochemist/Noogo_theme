@@ -45,9 +45,9 @@ hugo.toml ──site.Params──▶ layouts/*.html ──Hugo Pipes──▶ as
 - **未接线（zhihu/wechat/medium/quora）**：仅 CSS 变量 + `[params.styleOptions.*]` 配置预置；因 `$implemented` 白名单，切换时**回退 xhs 渲染而非报错**。
 
 ## 三、SPA（swup v4）
-- 依赖：swup@^4.10.0 + preload/scroll 插件；入口 `assets/js/spa/swup-loader.js`；`containers: ['#main-content']`。
-- `baseof.html`：`<main id="main-content" class="swup-transition-fade">`，header/footer 在容器外（SPA 不重挂）。
-- 增强：`animationSelector` 尊重 `prefers-reduced-motion`；`ignore: ['[data-no-swup]', '.lang-switch__item']`（语言切换走整页导航）；替换后广播 `theme:content-replaced` 供 features 重挂载。
+- 依赖：swup@^4.10.0 + preload/scroll 插件；入口 `assets/js/spa/swup-loader.js`；`containers: ['#main-content', '[data-lang-switch]']`（语言切换块随换页刷新，见 §十七）。
+- `baseof.html`：`<main id="main-content" class="swup-transition-fade">`，header/footer 主体在容器外（SPA 不重挂）；**凡由页面上下文生成的 header 区块（如语言切换块）必须单列进容器随换页刷新**。
+- 增强：`animationSelector` 尊重 `prefers-reduced-motion`；`ignore: ['[data-no-swup]', '.lang-switch__item']`（语言切换点击仍走整页导航，语言态涉及 `<html lang>`）；替换后广播 `theme:content-replaced` 供 features 重挂载。
 - **2026-11-25 修复「图表/公式首次打开不显示、刷新才出」**：原 mermaid/katex 脚本位于 `page-xhs.html` 顶部，恰在 swup 容器 `#main-content` 内——swup 换页以 innerHTML 替换容器，内嵌 `<script>/<link>` 不执行，从首页 SPA 点击进入文章页时 vendor 库与初始化监听从未运行。修复：两 partial 迁移至 `head.html` 全站注入（`features.math/mermaid` 全局开关，katex 不再按页面 `math` 前件），首载 + `theme:content-replaced` 双路径渲染；详见编码规范 §4/§7.9。
 - 备选（Turbo / 自实现 fetch）未实落，仅记录降级链。
 
@@ -71,18 +71,18 @@ assets/css/
 ├── features/{accessible,darkmode,lang-switch,print,responsive,search,shortcodes,syntax,toc,infinite}.css
 └── styles/{_base-style,xhs,zhihu,wechat,medium,quora}.css
 ```
-差异：research 的 `base/layout.css`、`base/grid.css`、`features/code-copy.css` 归并入 components/与风格层；`features/infinite.css` 为实施新增。加载顺序：base → 当前风格 → 按 `[params.features]` 开关条件（responsive/shortcodes 始终加载）。
+差异：research 的 `base/layout.css`、`base/grid.css`、`features/code-copy.css` 归并入 components/与风格层；`features/{infinite,share,view-toggle}.css` 为实施新增。加载顺序：base → 当前风格 → 按 `[params.features]` 开关条件（responsive/shortcodes 始终加载）。
 
 ### 4.3 JS 架构
 ```
 assets/js/
 ├── main.js                 # 入口
 ├── core/{dom-utils,event-bus,init}.js
-├── features/{darkmode,index,lang-switch,search,toc,code-copy,smooth-scroll,infinite}.js
+├── features/{darkmode,index,lang-switch,search,toc,code-copy,smooth-scroll,infinite,share,comments,view-toggle,topbar}.js
 ├── spa/swup-loader.js
 └── vendor/{katex-build,mermaid-build}.js    # 本地打包入口（新增）
 ```
-差异：research 的 `style-behaviors/*.js` 未建（对应 4 风格模板未接线）；新增 `features/lang-switch.js`、`features/infinite.js`。
+差异：research 的 `style-behaviors/*.js` 未建（对应 4 风格模板未接线）；新增 `features/{lang-switch,infinite,share,comments,view-toggle,topbar}.js`。
 
 ### 4.4 模板结构
 | research | 落地 |
@@ -119,9 +119,9 @@ research 曾担心 `partial (printf …)` 与 `layouts/home/` 冲突；实施把
 - Front matter（archetypes/default.md）：`date / created / published / draft`；模板读发布用 `.PublishDate`，不自定义 `.Params.published`（会被内核消费）。
 
 ## 六、多语言
-- 5 语各自 `[languages.xx]`（contentDir/title/label/weight）；`defaultContentLanguage="zh-hans"`；内容树 `_index/posts/projects/about/categories` 同构对译；翻译配对靠相对路径一致。
-- `_partials/pages/lang-target.html` 供切换器解析目标链接。
-- 切换器（`features/lang-switch.html`）：遍历 `hugo.Sites`，当前语言为触发钮、其余为下拉项；只换 `#main-content` 链接，加 `data-no-swup`/`.lang-switch__item` 跳过 SPA；国旗用 emoji。
+- 5 语各自 `[languages.xx]`（contentDir/title/label/weight）；`defaultContentLanguage="zh-hans"`；内容树 `_index/posts/projects/about/categories` 同构对译；翻译配对 = Hugo 自动配对（translationKey/相对路径）+ `lang-target` 同路径兜底。
+- `_partials/pages/lang-target.html` 供切换器解析目标链接，三级策略保确定性：「有对应文章跳对应文章页、无对应跳该语言首页」——① `.AllTranslations` 自动配对；② 未命中按「去扩展名相对路径 + 目标站点 GetPage」兜底，兼容「束 posts/x/index.md ↔ 平铺 posts/x.md」异构对译（`guwen-yueyanglou`/`holmes-study-in-scarlet` 即此形态）；③ 仍无（目标语言确实没这篇）→ 首页。
+- 切换器（`features/lang-switch.html`）：遍历 `hugo.Sites`，当前语言为触发钮、其余为下拉项；块元素 `[data-lang-switch]` 已并入 swup 容器随换页刷新（链接由服务端按当前页渲染，避免 header 残留旧页上下文，见 §十七）；点击链接带 `data-no-swup`/`.lang-switch__item` 走整页导航；国旗用 emoji。
 - **shortLabel**：自定义字段放 `[languages.xx.params]`，`site.Language.Params.shortLabel | default $label`；触发钮用简称 + `white-space:nowrap` 保底，下拉显示全称。
 - 按语言覆盖 style 的写法未启用（保持全局 `[params.style]`）。
 
@@ -145,12 +145,12 @@ HugMedia/
 ├── archetypes/default.md
 ├── assets/
 │   ├── css/      main.css + base/{reset,variables,typography}
-│   │             + components/{footer,header,nav}
-│   │             + features/{accessible,darkmode,lang-switch,print,responsive,search,shortcodes,syntax,toc,infinite}
-│   │             + styles/{_base-style,xhs,zhihu,wechat,medium,quora}
-│   ├── js/       main.js + core/{dom-utils,event-bus,init}
-│   │             + features/{darkmode,index,lang-switch,search,toc,code-copy,smooth-scroll,infinite}
-│   │             + spa/swup-loader.js + vendor/{katex-build,mermaid-build}
+│             + components/{footer,header,nav}
+│             + features/{accessible,darkmode,lang-switch,print,responsive,search,share,shortcodes,syntax,toc,view-toggle,infinite}
+│             + styles/{_base-style,xhs,zhihu,wechat,medium,quora}
+├── js/       main.js + core/{dom-utils,event-bus,init}
+│             + features/{darkmode,index,lang-switch,search,toc,code-copy,smooth-scroll,infinite,share,comments,view-toggle,topbar}
+│             + spa/swup-loader.js + vendor/{katex-build,mermaid-build}
 │   └── icons/    {style}/（identifier 命名）+ features/ + socials/ + openicons/（候选库）
 └── layouts/
     ├── baseof / home / page / section / taxonomy / term .html
@@ -158,14 +158,14 @@ HugMedia/
     ├── _partials/   head/{head,css,js,meta,link}
     │                nav/nav-xhs · home/home-xhs · section/section-xhs · page/{page,sidebar}-xhs
     │                cards/card-xhs · pagination
-    │                features/{katex,mermaid,toc,dark-toggle,comments,social,flag,lang-switch,reading,share}
+    │                features/{katex,mermaid,toc,dark-toggle,comments,social,flag,lang-switch,reading,share,view-toggle}
     │                pages/lang-target · shared/figure · header/footer/terms
     │                features-enabled/features-config/is-menu-current
     ├── _shortcodes/ {audio,bilibili,callout,code-fold,figure,image,video}
     └── _markup/     render-codeblock.html
 exampleSite/                     # 独立演示站（theme=HugMedia，5 语内容）
 ```
-差异：`data/styles.yaml` 未建（风格信息来自 `styles/*.css` 变量与 `[params.styleOptions.*]`）；`static/fonts` 未启用（系统字体栈）；`render-image.html` 未建；新增 `components/`、`icons/`、`vendor/`、`pages/`、`cards/`、`pagination/`、`features/infinite.{js,css}`、`features/share.*`。
+差异：`data/styles.yaml` 未建（风格信息来自 `styles/*.css` 变量与 `[params.styleOptions.*]`）；`static/fonts` 未启用（系统字体栈）；`render-image.html` 未建；新增 `components/`、`icons/`、`vendor/`、`pages/`、`cards/`、`pagination/`、`features/infinite.{js,css}`、`features/share.*`、`features/view-toggle.*`。
 
 ## 九、工作量对照
 | Phase | 预估 | 状态 |
@@ -260,3 +260,28 @@ exampleSite/                     # 独立演示站（theme=HugMedia，5 语内�
 - `zh-hans` 是 Hugo 多语言**语言键**（`defaultContentLanguage="zh-hans"`），直接输出为 `<html lang>`；giscus 官方白名单仅认 BCP47 大驼峰标签（`zh-CN/zh-TW`），`/zh-hans/widget` 属无效路径 → iframe 空白。**保持站点全局语言不变，仅在 mountGiscus 内做映射**：`zh-hans→zh-CN`、`zh-hant→zh-TW`，其余语言照传（en/ja/ko/vi 白名单内，正常）。
 - 追加 `data-input-position="top"`、`data-theme="preferred_color_scheme"`；`data-loading` 显式设 `eager`。
 - 「coding 文件夹页面无评论框」根因（2026-11-26 二次定位修正）：**非模板缺失、也非懒加载**——该文件夹系列文全部使用 `## 1.`「数字开头」标题，Hugo 锚点 id 为 `1-xxx`，toc.js 用 `querySelector('#1-...')` 校验抛 `DOMException`，`rewire()` 无 try/catch 串行链在 toc 节点中断，后续 comments/search/infinite 全部跳过 → 评论消失。修复为 `document.getElementById(id)`（详见编码规范 §7.14）。eager + 语言映射与本次根因解耦，均为独立正确修正。
+
+### 2026-11-30 修订：多语言评论分立/合并（`i18nCommentShare`，评论系统公共参数）
+- **背景**：各语言 URL 仅差语言前缀（如 `/p`、`/en/p`、`/ja/p`），直接按 URL/pathname 让 giscus 建讨论时，GitHub 搜索「包含式」匹配会让语言间串台（英语/日语评论串到中文页）。
+- **最终方案（评审后定稿）**：giscus 两态统一 `data-mapping="specific"`，讨论定位交给自定义 `data-term`；参数为公共项 `i18nCommentShare`（`"off"` 分立 / `"on"` 合并，`"off"` 为默认），当前仅 giscus 已实现，其余评论系统该特性留日后实现：
+  - `"off"`（分立）→ `data-term` = `<语言键>-<去语言前缀的路径>`（`/zh-hans/p→zh-hans-p、/en/p→en-p`），语言标识内嵌 term → 各语言讨论互不串台；
+  - `"on"`（合并）→ `data-term` = 去语言前缀的路径（`/p`），各语言版本共享同一讨论。
+  - 语言前缀**直接从页面取 `document.documentElement.lang`**（本主题不设 `languageCode` 时 `<html lang>` 即语言键，与 URL 前缀一致），不再经挂载点 `data-comments-giscus-lang` 传值；`zh-hans→zh-CN` 类 giscus 白名单转换留在 data-lang 本地（最小范围）。
+  - 注意：分立/合并两态在讨论产生后不可切换配置（合并 term 会被「包含式」搜索串到分立 term 的旧标题）。
+- **弃置文件声明**：`.prompt/scheming/hugo.example.toml` 是初始设计原型、后续弃置不用——功能改动不再向其复刻，以后任何配置变更都不更新该文件。
+
+### 2026-11-30 修订：语言切换目标解析确定性（lang-target）
+- **问题**：切换菜单只依赖 Hugo 自动翻译配对（translationKey/相对路径）。内容树「束 vs 平铺」异构（如 zh-hans `posts/guwen-yueyanglou/index.md` ↔ 其余语言 `posts/guwen-yueyanglou.md`）及文件名不规范时，自动配对失败 → 「明明有对应文章却跳首页」，用户观感行为随机。
+- **修复**：`lang-target` 增加第二级「同相对路径结构兜底」——当前页文件路径去扩展名（束内页 `index/_index.md` 退为所属目录路径），再用目标语言站点 `GetPage` 查找，束/平铺同路径可互相命中；仍无对应才回退目标语言首页。
+- **规则**：同构对译保持两语相对路径一致（自动配对即命中）；**同 basename 的束↔平铺异构（`posts/x/index.md` ↔ `posts/x.md`）亦属自动配对范畴、无需 `translationKey`**（源码级验证：束翻译键取目录名、平铺去扩展名，两者相等）；仅文件名不同的语义对译才须显式 `translationKey`，否则自动配对与结构兜底都无法识别、会落回首页。
+
+## 十七、2026-11-30 迭代：语言切换「链接记忆」根因与修复（SPA 容器残留）
+- **现象**：文章**直接打开 URL**（整页加载）时，语言切换互跳对应文章正常；从首页/文章列表**点卡片（swup SPA 进入）**后再切语言则异常——多数跳各语言首页、偶发跳「上一次整页加载页面」的对应文章（实例：从 ja 岳阳楼页面切中文竟然落在福尔摩斯中文页）。用户精确观察后提示此差异，排除缓存（全新浏览器/多设备复现）。
+- **第一性推演与代码证据**：
+  1. `.lang-switch` 块的链接由 `lang-target` **服务端按当前页渲染**（`$target.RelPermalink`），且该块位于 header、在 `#main-content` 容器之外；
+  2. swup 容器原为单容器 `['#main-content']`——SPA 换页只换正文，header 内语言切换块**原样残留**；
+  3. 活服务器实测首页 `/` 的语言切换链接 = `/en/`、`/ja/`、`/ko/`、`/vi/`（各语言首页），`/ja/` 上同理——从首页 SPA 进文章后残留的正是这份「首页链接」，点语言即进各语言首页；偶发跳旧文章同理（残留「上次整页加载页」的链接，即用户所称「链接记忆」）；
+  4. 排除法实证：以手机 UA / 不同 Host / Accept-Language 组合直连运行中服务器，响应与链接均正确、无重定向；磁盘 `public/` 与活服务器双源核对一致——服务端无任何改写，矛头收敛到「客户端 DOM 里语言切换块未随 SPA 换页刷新」。
+- **修复**：`swup-loader.js` 容器扩为 `containers: ['#main-content', '[data-lang-switch]']`——语言切换块随每次 SPA 换页用**新页服务端链接**整体替换；语言项点击仍带 `data-no-swup`/`ignore` 走整页导航（语言态涉及 `<html lang>`/Hugo i18n，必须整页）。i18n/topbar 等动态模块本就监听 `theme:content-replaced` 重挂新块事件，无需改动。
+- **规则沉淀（编码规范 §4）**：header 常驻 ⇒ 凡由页面上下文（`.RelPermalink`/active 态）生成的 header 区块必须进 swup 容器随换页刷新，勿依赖 JS 事后改写。
+- **验证**：Hugo watch 实时编译产物确认 `containers` 已含 `[data-lang-switch]`；用户按「首页 → 卡片 → 切语言」路径复测通过、体验提升。

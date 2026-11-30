@@ -42,4 +42,6 @@ Inline code such as `deduction` and `observation` will also render in monospace.
 
 ## Image
 
+{{<figure src="holmes.jpg">}}
+
 ![221B Baker Street](https://picsum.photos/seed/baker-street/800/450)
