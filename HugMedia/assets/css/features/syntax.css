@@ -16,16 +16,20 @@
   overflow-x: auto;
 }
 
-.highlight > pre {
-  padding-top: calc(var(--space-2) + 1.75rem); /* 给语言/复制行留位 */
+/* Hugo highlight 输出自带内层 <div class="highlight">（render-codeblock 外层再包一层），
+   仅作内容容器：平整掉外壳样式，避免与外层叠加出边框/圆角/背景重影（双层标题栏场景
+   由 code-copy.js 跳过嵌套注入相关，见代码块渲染钩子注释）。 */
+.highlight > .highlight {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
 }
 
-/* 语言标签（由 render-codeblock.html 注入） */
+/* 语言标签（由 render-codeblock.html 直出）：占普通文档流，位于内层代码
+   容器之前，两者物理上不重叠，标题栏不会被后绘制的 pre 覆盖“消失”。 */
 .codeblock-head {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;

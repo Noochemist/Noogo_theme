@@ -285,3 +285,11 @@ exampleSite/                     # 独立演示站（theme=HugMedia，5 语内�
 - **修复**：`swup-loader.js` 容器扩为 `containers: ['#main-content', '[data-lang-switch]']`——语言切换块随每次 SPA 换页用**新页服务端链接**整体替换；语言项点击仍带 `data-no-swup`/`ignore` 走整页导航（语言态涉及 `<html lang>`/Hugo i18n，必须整页）。i18n/topbar 等动态模块本就监听 `theme:content-replaced` 重挂新块事件，无需改动。
 - **规则沉淀（编码规范 §4）**：header 常驻 ⇒ 凡由页面上下文（`.RelPermalink`/active 态）生成的 header 区块必须进 swup 容器随换页刷新，勿依赖 JS 事后改写。
 - **验证**：Hugo watch 实时编译产物确认 `containers` 已含 `[data-lang-switch]`；用户按「首页 → 卡片 → 切语言」路径复测通过、体验提升。
+
+## 十八、2026-11-30 迭代：代码块标题栏（单行）与文章级 author 覆盖
+- **代码块标题栏**（经历「双标题栏 → JS 跳过 → 标题栏消失」排查后的**最终定型**，方法以编码规范 §7.15 为准）：
+  - `render-codeblock.html` **服务端直出** `.codeblock-head`（含 `.codeblock-lang` 语言标签），语言行不依赖 JS；
+  - CSS 中 `.codeblock-head` **占普通文档流**（flex 一行）——曾用 `position:absolute; top:0` 导致标题栏被后绘制的内层 `.highlight`（同为 positioned）压盖而「整体消失」，删除 public/重启 server 后依旧（层叠问题，非缓存）；占流后 pre 无需再留 `padding-top`；
+  - `code-copy.js` 仅向已有 head **追加 Copy 按钮**；跳过判据「**无 `data-lang` 且嵌套**」（`!hasAttribute('data-lang') && parentElement.closest('.highlight')`）——内层 Chroma wrapper 恒被跳，永不双标题。
+- **文章级 author 覆盖**：文章 front matter 设 `author` 时覆盖站点作者，`page-xhs` / `card-xhs` / `head/meta.html` 三处同步实现（读取顺序与代码见编码规范 §7.16），显示与 SEO 一致。
+- 两轮修复均已构建验证（`hugo --quiet` 产物含 `.codeblock-head` 结构、meta/JSON-LD author 正确）。
