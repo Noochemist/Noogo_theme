@@ -195,3 +195,26 @@ layouts/
   2. toc.js 校验目录链接对应标题时用 `$(\`#${id}\`, content)`（`querySelector`）——**`#1-...` 不是合法 CSS 选择器**，首个此类 id 即抛 `DOMException`；而 `rewire()`（features/index.js）**无 try/catch 串行 await**，toc 排在 comments/search/infinite 之前，一崩整链中断 → 「评论不显示」。
 - **修复**：存在性过滤改用 `document.getElementById(id)`（对数字开头 id 合法、无选择器解析），`onScroll` 本就该 API，不受影响。
 - **范式**：凡 id 来自第三方/用户内容，**禁止拼接进 `querySelector`/`$`**；要么 `getElementById`，要么 `CSS.escape(id)` 后再拼选择器。features 链上「耗一次渲染的模块（toc）可直接影响后续评论/搜索」——关键链路节点需保证不抛。
+
+### 7.15 代码块双层标题栏（render-codeblock + highlight 嵌套 wrapper）
+- **现象**：相同代码块出现两行标题栏（如 Python 代码块第一行「Python + Copy」、第二行「Code + Copy」）。
+- **根因**：`layouts/_markup/render-codeblock.html` 外层包 `<div class="highlight" data-lang>`，而 Hugo `highlight` 函数输出自带**内层** `<div class="highlight"><pre>`（嵌套）；`code-copy.js` 对每个 `.highlight` 容器独立注入标题栏 → 两层两标题。
+- **实测**：`highlight` 传 `(dict "wrapper" false)` 在 Hugo v0.168 **无效**（依然输出内层 div），不要依赖该参数。
+- **解法（最终定型：标题栏服务端直出 + 占流布局 + JS 只挂按钮）**：
+  1. 模板：`render-codeblock.html` **服务端直出** `.codeblock-head`（内含 `.codeblock-lang` 语言标签），高亮外层带 `data-lang`；
+  2. JS：`code-copy.js` 只在 `.codeblock-head` 中**追加 Copy 按钮**（head 缺失才兜底补建完整标题栏）；跳过判据为「**无 `data-lang` 且嵌套**在内层（`!block.hasAttribute('data-lang') && block.parentElement && block.parentElement.closest('.highlight')`）」——带 `data-lang` 的外层永不跳过，杜绝「所有容器被误跳导致标题整体消失」；内层 Chroma wrapper 无 `data-lang` 恒定被跳，永不双标题；
+  3. CSS：`.codeblock-head` **必须占普通文档流**（外层第一个子元素，`display:flex` 一行）——**勿用 `position:absolute; top:0`**：absolute 会被后绘制的内层 `.highlight`（同样 positioned）压住，标题栏整体被代码区盖住形同「消失」（删除 public/重启 server 后依旧，属层叠问题而非缓存）；占流后**无需**再给 pre 预留 `padding-top`。`.highlight > .highlight` 清零内层外壳（margin/border/radius/background/overflow）防边框重影。
+- 教训：① 标题栏这类核心 UI 勿完全依赖 JS 注入——语言标签服务端直出保证「最差也有标题行」；② 绝对定位元素须防范「同层 positioned 兄弟后绘制压盖」，位置可由普通流天然保证时优先占流，少用 absolute 叠层。
+
+### 7.16 文章级 author 覆盖站点 author（page / card / meta 三处一致）
+- **需求**：文章 front matter 设 `author` 时，覆盖站点全局作者，显示在详情页作者行、首页/列表卡片、SEO（`<meta name="author">` + JSON-LD `author`）。
+- **读取顺序（三处 partial 同一套逻辑）**：优先 `.Params.author`（`reflect.IsMap` 时为 `contains .name`；否则当作字符串）；回退 `site.Params.author | default dict，.name`；再回退 `site.Title`。
+  ```go
+  {{- $author := site.Params.author | default dict }}
+  {{- $siteAuthorName := $author.name | default site.Title }}
+  {{- $pageAuthor := .Params.author }}
+  {{- $authorName := $siteAuthorName }}
+  {{- if reflect.IsMap $pageAuthor }}{{ $authorName = $pageAuthor.name | default $siteAuthorName }}{{ else if $pageAuthor }}{{ $authorName = $pageAuthor }}{{ end }}
+  ```
+- **改动必须同步三处**：`_partials/page/page-xhs.html`（详情页作者行）、`_partials/cards/card-xhs.html`（卡片作者行，头像取 `substr $authorName 0 1`）、`_partials/head/meta.html`（meta/JSON-LD），否则显示与 SEO 不一致。
+- **已知既有瑕疵（勿手滑全站修订）**：Hugo v0.168 的 `jsonify` 会把字符串值多包一层引号（JSON-LD 全部字符串如 `headline/url/author` 均现 `"\"xx\""`），属全站既有行为、与本 author 覆盖无关。

@@ -3,6 +3,8 @@
 {{- $desc := .Description | default (.Summary | plainify | htmlUnescape | truncate 160) }}
 {{- $meta := site.Params.meta | default dict }}
 {{- $siteAuthor := (site.Params.author | default dict).name | default site.Title }}
+{{- $pageAuthor := .Params.author }}
+{{- if reflect.IsMap $pageAuthor }}{{ $siteAuthor = $pageAuthor.name | default $siteAuthor }}{{ else if $pageAuthor }}{{ $siteAuthor = $pageAuthor }}{{ end }}
 {{- $locale := site.Language.LanguageCode | default site.Language.Lang | replaceRE "-" "_" }}
 {{- $ogImage := "" }}
 {{- with .Resources.GetMatch "og.*" }}{{ $ogImage = .Permalink }}

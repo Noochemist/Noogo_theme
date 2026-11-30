@@ -33,19 +33,27 @@ async function copyText(text) {
 export const init = (scope = document) => {
   const blocks = $$('div.highlight', scope);
   blocks.forEach((block) => {
+    // 跳过真·内层 wrapper：Hugo highlight 输出自带 <div class="highlight">，与
+    // render-codeblock 外层外壳嵌套且无 data-lang。外层因带 data-lang 永不跳过，
+    // 确保单行标题栏（语言名称 + Copy）总被注入、且只有一行。
+    if (!block.hasAttribute('data-lang') && block.parentElement && block.parentElement.closest('.highlight')) return;
     if (block.querySelector(`.${BTN_CLASS}`)) return;
     const pre = block.querySelector('pre');
     if (!pre) return;
 
-    const head = document.createElement('div');
-    head.className = HEAD_CLASS;
-
-    // 语言标签：优先用 data-lang，否则从 Chroma 类名推断
-    const lang = block.getAttribute('data-lang');
-    const langLabel = document.createElement('span');
-    langLabel.className = 'codeblock-lang';
-    langLabel.textContent = lang || 'code';
-    head.appendChild(langLabel);
+    // 语言标签优先复用 render-codeblock 服务端直出的 .codeblock-head，
+    // 保证其存在性不依赖 JS 注入；其它来源的代码块再动态补齐完整标题栏。
+    let head = block.querySelector(`.${HEAD_CLASS}`);
+    if (!head) {
+      head = document.createElement('div');
+      head.className = HEAD_CLASS;
+      const langLabel = document.createElement('span');
+      langLabel.className = 'codeblock-lang';
+      langLabel.textContent = block.getAttribute('data-lang') || 'code';
+      head.appendChild(langLabel);
+      block.style.position = 'relative';
+      block.insertBefore(head, block.firstChild);
+    }
 
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -63,8 +71,5 @@ export const init = (scope = document) => {
       }, 1600);
     });
     head.appendChild(btn);
-
-    block.style.position = 'relative';
-    block.insertBefore(head, block.firstChild);
   });
 };

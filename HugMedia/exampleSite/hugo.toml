@@ -28,35 +28,35 @@ defaultContentLanguage = 'zh-hans'
 
 [languages]
   [languages.zh-hans]
-    title      = 'HugMedia 示例站'
+    title      = 'HugoMedia'
     contentDir = 'content/zh-hans'
     label      = '中文'
     weight     = 1
     [languages.zh-hans.params]
       shortLabel = '中'   # 语言切换按钮显示的简短标签（省略则为 label）
   [languages.en]
-    title      = 'HugMedia Sample Site'
+    title      = 'HugoMedia'
     contentDir = 'content/en'
     label      = 'English'
     weight     = 2
     [languages.en.params]
       shortLabel = 'En'
   [languages.ja]
-    title      = 'HugMedia サンプルサイト'
+    title      = 'HugoMedia'
     contentDir = 'content/ja'
     label      = '日本語'
     weight     = 3
     [languages.ja.params]
       shortLabel = '日'
   [languages.ko]
-    title      = 'HugMedia 예시 사이트'
+    title      = 'HugoMedia'
     contentDir = 'content/ko'
     label      = '한국어'
     weight     = 4
     [languages.ko.params]
       shortLabel = '韩'
   [languages.vi]
-    title      = 'Trang web mẫu HugMedia'
+    title      = 'HugoMedia'
     contentDir = 'content/vi'
     label      = 'Tiếng Việt'
     weight     = 5
