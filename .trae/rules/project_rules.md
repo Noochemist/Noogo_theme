@@ -35,6 +35,7 @@
 修改 HugMedia 代码前（在遵守第 4 节前提下）先读取：
 1. `./prompt/scheming/research.implement.md` — 调研实施进度
 2. `./prompt/hugo_coding_conventions.md` — 编码规范
+3. `./prompt/swup.knowhow.md` — swup 知识库（如遇 Swup/SPA 相关问题（无限滚动、多语言切换、评论、公式/图表、侧栏常驻等）优先参考此文件）
 
 ## 6. 主题构建与环境
 

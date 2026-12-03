@@ -8,10 +8,12 @@ const SEARCH_OPEN = 'search-open';
 const SEL_DRAWER_TOGGLE = '[data-nav-drawer-toggle]';
 const SEL_SEARCH_TOGGLE = '[data-search-toggle]';
 const SEL_SEARCH_UI = '[data-search]';
+const SEL_SIDENAV_MAIN = '#xhs-sidenav-main';
 
 let backdrop = null;
 let onDocClick = null;
 let onKeydown = null;
+let onContentReplaced = null;
 
 const bodyHas = (cls) => document.body.classList.contains(cls);
 const bodySet = (cls, on) => document.body.classList.toggle(cls, on);
@@ -68,14 +70,40 @@ const ensureBackdrop = () => {
   document.body.appendChild(backdrop);
 };
 
-/** 初始化：幂等（顶栏常驻 DOM，'theme:content-replaced 无需重建）；返回 { destroy }。 */
+/** 换页后同步左侧主导航常驻状态（§7.17 常驻模式）：
+   · body.is-page / is-list：主导航显隐由风格层用这两个类控制（文章页隐藏、列表页显示），
+     body 不随 swup 替换，须在此按新主体内容刷新；
+   · 主导航 active 高亮：swup 只换 #main-content，侧栏保持旧页渲染的 active，按新 URL 重算。 */
+const syncSidenav = () => {
+  const main = document.querySelector('#main-content');
+  // 文章主体判定用通用语义标签，不绑定具体风格类
+  const isPage = !!(main && main.querySelector('article'));
+  bodySet('is-page', isPage);
+  bodySet('is-list', !isPage);
+  const sidenav = document.querySelector(SEL_SIDENAV_MAIN);
+  if (!sidenav) return;
+  const current = window.location.pathname.replace(/\/+$/, '') || '/';
+  sidenav.querySelectorAll('nav a[href]').forEach((a) => {
+    // 仅比较同源 pathname：忽略协议/域名/hash/查询串
+    const target = a.pathname.replace(/\/+$/, '') || '/';
+    const on = target === current ? 'page' : false;
+    a.classList.toggle('active', Boolean(on));
+    if (on) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  });
+};
+
+/** 初始化：幂等（顶栏常驻 DOM，'theme:content-replaced' 由 swup 换页后派发，
+    在此常驻监听而非随容器重建）；返回 { destroy }。 */
 export const init = () => {
   ensureBackdrop();
-  if (onDocClick) return { destroy: cleanup };
+  if (onContentReplaced) return { destroy: cleanup };
   onDocClick = onClick;
   onKeydown = onKey;
   document.addEventListener('click', onDocClick);
   document.addEventListener('keydown', onKeydown);
+  onContentReplaced = syncSidenav;
+  document.addEventListener('theme:content-replaced', onContentReplaced);
   return { destroy: cleanup };
 };
 
@@ -86,6 +114,10 @@ export const cleanup = () => {
   document.removeEventListener('keydown', onKeydown);
   onDocClick = null;
   onKeydown = null;
+  if (onContentReplaced) {
+    document.removeEventListener('theme:content-replaced', onContentReplaced);
+    onContentReplaced = null;
+  }
   if (backdrop) {
     backdrop.remove();
     backdrop = null;

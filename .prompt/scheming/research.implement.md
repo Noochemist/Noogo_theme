@@ -303,3 +303,10 @@ exampleSite/                     # 独立演示站（theme=HugMedia，5 语内�
 - **产物验证**：`hugo --quiet` 后无公式/图表页静态引用计数为 0（loader 仍在，内联约 1KB）；`swup-hugo` 页含 mermaid 图、loader 内路径正确（`\/` 转义运行等价）；首载页是首页、SPA 进入含图文章 → `theme:content-replaced` 触发懒加载注入。
 - **剩余优化（未实施）**：静态托管 gzip/brotli + CDN 属部署层，无需主题改动；正文分段懒加载经评估收益≈0（正文仅几十 KB）不采用；图片 lazy 可在处理 bundle 图时随 figure shortcode 一并加。
 - 模板转义坑与 loader 范式沉淀于编码规范 §7.9。
+
+## 二十、2026-12-03 迭代：左侧主导航 swup 常驻（SPA 切页不重载）
+- **需求**：首页 → Section 页 SPA 切换时，顶部导航不重载，但左侧导航整块重绘（闪烁/抽屉复位），要求与顶部导航一致常驻。
+- **根因**：主 sidebar 由 `home-xhs`/`section-xhs` 布局 partial 渲染在 `#main-content` **容器内**，swup 换页以 innerHTML 替换容器，侧栏随内容一并重建。
+- **方案（§7.17 常驻模式）**：主 sidebar 上移至 **baseof 根级、容器外**（`<main>` 之前），独立 id `xhs-sidenav-main`；`home-xhs`/`section-xhs` 删除原 sidebar 调用（数组 `$page` 变量一并清理）；文章页窄屏抽屉 `#xhs-sidenav` 保持容器内不变，与常驻导航 id 不冲突；汉堡 `aria-controls` 双 id 同指。
+- **换页同步（topbar.js `syncSidenav`）**：`theme:content-replaced` 后按 `#main-content` 内是否存在 `article` 判定文章/列表，刷新 body `is-page`/`is-list`（CSS `body.is-page #xhs-sidenav-main{display:none}` 控制显隐）；主导航 active 按 `location.pathname` 与 `a.pathname`（均去尾部斜杠）比对重算 + `aria-current`。`features/index.js` 中 topbar 不随 rewire 重建（常驻监听一次挂载）。
+- **产物验证（exampleSite 构建实证）**：首页/Section/分类页 `body` 均直出 `is-list`、`#xhs-sidenav-main` 在 `#main-content` 外；文章页 `body` 直出 `is-page`、主导航在容器外、页内抽屉 `xhs-sidenav-page` 与容器共存；JS/CSS 产物中 `syncSidenav`、`body.is-page #xhs-sidenav-main` 规则均已落盘。
