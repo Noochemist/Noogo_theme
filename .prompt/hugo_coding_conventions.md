@@ -227,3 +227,11 @@ layouts/
   ```
 - **改动必须同步三处**：`_partials/page/page-xhs.html`（详情页作者行）、`_partials/cards/card-xhs.html`（卡片作者行，头像取 `substr $authorName 0 1`）、`_partials/head/meta.html`（meta/JSON-LD），否则显示与 SEO 不一致。
 - **已知既有瑕疵（勿手滑全站修订）**：Hugo v0.168 的 `jsonify` 会把字符串值多包一层引号（JSON-LD 全部字符串如 `headline/url/author` 均现 `"\"xx\""`），属全站既有行为、与本 author 覆盖无关。
+
+### 7.17 左侧主导航 swup 常驻：容器外渲染 + body 类同步 + active 重算
+- **需求**：首页 → Section 页 SPA 切换时，顶部导航不重载但左侧导航整块重绘（闪烁/抽屉复位）。目标：左侧主导航如 header 一样常驻 DOM。
+- **结构（baseof 根级接侧栏）**：主 sidebar 从各风格布局 partial（`home-xhs`/`section-xhs`）上移到 **baseof 容器外**、`<main id="main-content">` 之前渲染；分配独立 id `xhs-sidenav-main`，与文章页窄屏抽屉 `#xhs-sidenav`（容器内、按页重建）互不冲突。全站渲染保证 SPA 从文章页切回列表页时 DOM 已在。桌面 grid 双列：侧栏 fixed 后列表主体显式 `grid-column:2` 留出第 1 列占位（预先存在，移出后恰好成立）。
+- **显隐 = 服务端直出 + 换页同步双保险**：`<body>` 服务端按 `.IsPage` 输出 `is-page`/`is-list`；SPA 换页 **body 不随容器替换**，需 JS 在 `theme:content-replaced` 后按新 `#main-content` 内容判定并刷新两个类。判定锚点用通用语义标签（文章页 `article`），不绑风格类名（与 §7.8 `has-article` 同思路）。CSS 规则 `body.is-page #xhs-sidenav-main { display:none }` 特异性须高于断点显隐与抽屉位移块。
+- **active 高亮换页重算**：侧栏常驻 ⇒ 保留的是旧页渲染的 active，`theme:content-replaced` 后按 `location.pathname` 与各链接 `a.pathname`（去尾部斜杠）比对重算 `active` + `aria-current`，不依赖服务端 `is-menu-current`。
+- **生命周期**：侧栏常驻监听不随容器重建——在 `features/index.js` 中**不进 rewire 列表**、initOnce 一次挂载；`cleanup` 对称移除监听。
+- **抽屉契约保持不变**：窄屏抽屉由 `body.nav-drawer-open` + `.xhs-sidenav` 类驱动，常驻主导航与页内抽屉共用；汉堡 `aria-controls` 同时指向二者 id。

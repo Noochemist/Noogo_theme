@@ -4,7 +4,7 @@
      assets/icons/nav/{identifier}.svg（通用图标）。仅当图标存在时才渲染，
      均缺失则静默跳过（不破坏导航）。 */}}
 {{- $style := site.Params.style | default "xhs" }}
-<aside id="xhs-sidenav" class="xhs-sidenav">
+<aside id="xhs-sidenav-main" class="xhs-sidenav xhs-sidenav-main">
   <nav aria-label="主导航">
     <ul style="padding:0;list-style:none;">
       {{- with site.Menus.main }}

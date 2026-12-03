@@ -5,7 +5,7 @@
         左侧导航在窄屏（≤768px）收进汉堡抽屉（data-nav-drawer-toggle → topbar.js）。 */}}
 <div class="xhs-topbar">
   {{- /* 汉堡按钮：桌面隐藏，仅窄屏显示（收纳左侧导航的抽屉开关） */}}
-  <button type="button" class="xhs-menu-btn" data-nav-drawer-toggle aria-controls="xhs-sidenav" aria-expanded="false" aria-label="{{ i18n "menu" | default "菜单" }}">
+  <button type="button" class="xhs-menu-btn" data-nav-drawer-toggle aria-controls="xhs-sidenav xhs-sidenav-main" aria-expanded="false" aria-label="{{ i18n "menu" | default "菜单" }}">
     {{- with resources.Get "icons/features/menu.svg" }}<span class="menu-ico" aria-hidden="true">{{ .Content | safeHTML }}</span>{{ end }}
   </button>
   <a class="xhs-logo" href="{{ site.Home.RelPermalink }}">

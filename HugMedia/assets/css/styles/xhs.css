@@ -376,6 +376,11 @@ body.style-xhs {
 }
 
 /* 汉堡按钮：桌面默认隐藏，仅窄屏（≤768px）出现；样式走通用按钮规范 */
+/* 左栏主导航常驻容器外（baseof 渲染，swup 不重建）：桌面 fixed 钉在左缘，
+   窄屏收进汉堡抽屉，规则全部由 .xhs-sidenav 类驱动，与文章页抽屉互不依赖。
+   文章页时主导航隐藏（body.is-page，由服务端直出 + JS 换页同步，§7.8 常驻模式）；
+   列表页由 body.is-list（或无 is-page）显示，两条规则特异性均高于折叠断点与抽屉块。 */
+body.is-page #xhs-sidenav-main { display: none; }
 /* 文章页收纳抽屉（目录+标签）：桌面由正文左侧栏承担，抽屉始终隐藏；
    ≤768px 时随下方 .xhs-sidenav 抽屉规则一并显示（该媒体块在其后，优先覆盖） */
 .xhs-sidenav-page { display: none; }
