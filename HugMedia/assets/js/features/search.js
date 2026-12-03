@@ -113,14 +113,22 @@ function renderResults(ui, results) {
   }
 }
 
-/** 从当前输入解析查询词：去空格、取长度≥2 的非空词（忽略单字符噪声）。 */
+/** 查询词有效性：≥2 字符的词都有效；单个汉字/假名/谚文（CJK 单字）也能作为完整关键词。
+    仅过滤拉丁/数字单字符——那类多半是公式里的 d、D、2 等噪声。 */
+function isValidTerm(w) {
+  const n = [...w].length;
+  if (n >= 2) return true;
+  return /[\u3400-\u9fff\uf900-\ufaff\u3040-\u30ff\uac00-\ud7af]/.test(w);
+}
+
+/** 从当前输入解析查询词：去空格、保留有效词。 */
 function extractTerms(input) {
   const raw = (input && input.value) || '';
   return raw
     .split(/\s+/)
     .map((s) => s.trim())
     .filter(Boolean)
-    .filter((w) => [...w].length >= 2);
+    .filter(isValidTerm);
 }
 
 /** 在目标 URL 上追加 ?kw=<查询词>（若已有 query/hash 则正确拼接）。 */
@@ -143,17 +151,34 @@ function kwToUrl(url, term) {
 function kwFromUrl() {
   try {
     const kw = new URL(window.location.href).searchParams.get('kw') || '';
-    return kw.split(/\s+/).map((s) => s.trim()).filter(Boolean).filter((w) => [...w].length >= 2);
+    return kw.split(/\s+/).map((s) => s.trim()).filter(Boolean).filter(isValidTerm);
   } catch (_e) {
     return [];
   }
 }
 
+/** 清除地址栏 ?kw=（保留其余 query/hash 与 swup 历史状态），并移除页面高亮。
+    场景：用户把搜索框清空后，kw 不再代表当前意图，继续残留会导致高亮/刷新都清不掉。 */
+function clearKwFromUrl() {
+  try {
+    const u = new URL(window.location.href);
+    if (!u.searchParams.has('kw')) return;
+    u.searchParams.delete('kw');
+    history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+    clearPageHighlights();
+  } catch (_e) { /* 忽略异常，保持现状即可 */ }
+}
+
 /** 在文章正文（data-pagefind-body 容器）中对 ?kw= 的每个词做严格匹配高亮。 */
 function highlightFromUrl() {
+  bodyHighlight(kwFromUrl());
+}
+
+/** 正文关键词高亮统一入口：清旧标记后按给定词集对正文做严格匹配高亮。
+    供两处复用——URL 驱动（highlightFromUrl）与输入驱动（runSearch 实时高亮当前页）。 */
+function bodyHighlight(terms) {
   clearPageHighlights();
-  const terms = kwFromUrl();
-  if (!terms.length) return;
+  if (!terms || !terms.length) return;
   // 优先命中正文容器；回退到主内容区
   const body = $(DATA_BODY_SEL) || $('#main-content');
   if (!body) return;
@@ -218,11 +243,15 @@ async function runSearch(ui, term) {
   const input = $(INPUT_SEL, ui);
   const text = (term || (input && input.value) || '').trim();
   if (!text) {
-    // 输入为空不展示下拉；清空输入时即时收起面板
+    // 输入为空不展示下拉；清空输入时即时收起面板，撤回地址栏 ?kw= 并清除正文高亮
     collapseUi(ui);
+    clearKwFromUrl();
+    clearPageHighlights();
     return;
   }
   openUi(ui);
+  // 输入即高亮当前页正文（无论本页是不是结果目标页），与下拉高亮同步
+  bodyHighlight(extractTerms(input));
 
   const pf = await loadPagefind();
   if (!pf) {
@@ -275,6 +304,7 @@ const onInput = debounce((event) => {
 /** document 级委托：命中 data-search-input → 搜索；点击空白/按 Esc → 收起。 */
 let onDocClick = null;
 let onKey = null;
+let onFocusIn = null;
 
 /** 初始化：注册 document 级委托（幂等，重复调用只生效一次）。 */
 export const init = () => {
@@ -305,10 +335,21 @@ export const init = () => {
       if (first) { first.focus(); first.select(); }
     }
   };
+  // 输入框已有文字时重新聚焦：立即重出上次的结果（收起面板时内容被清空，
+  // 仅靠 openUi 只会显示空面板，视觉上像"下拉栏不出现"）。
+  onFocusIn = (event) => {
+    const input = event.target.closest(INPUT_SEL);
+    if (!input || !input.value.trim()) return;
+    const ui = input.closest(UI_SEL);
+    if (!ui || ui.classList.contains('is-active')) return;
+    openUi(ui);
+    runSearch(ui);
+  };
 
   document.addEventListener('input', onInput, true);
   document.addEventListener('click', onDocClick);
   document.addEventListener('keydown', onKey);
+  document.addEventListener('focusin', onFocusIn);
   // 文章页正文关键词高亮：整页首次加载立即执行一次；
   // SPA 内容替换后由 theme:content-replaced 再次触发（init 幂等，监听需独立注册）。
   highlightFromUrl();
@@ -323,8 +364,10 @@ export function cleanup() {
   document.removeEventListener('theme:content-replaced', highlightFromUrl);
   if (onDocClick) document.removeEventListener('click', onDocClick);
   if (onKey) document.removeEventListener('keydown', onKey);
+  if (onFocusIn) document.removeEventListener('focusin', onFocusIn);
   onDocClick = null;
   onKey = null;
+  onFocusIn = null;
 }
 
 /** 兼容 features/index.js 的 destroy 调用约定。 */

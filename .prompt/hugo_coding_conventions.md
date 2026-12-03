@@ -76,9 +76,13 @@ layouts/
 - SPA（swup v4）：`#main-content` 容器 + 过渡动画；换页后广播 `theme:content-replaced`，动态模块据此重挂。
   - **header 常驻 ⇒ 依赖「当前页上下文」的 header 区块必须进 swup 容器随换页刷新**：语言切换块 `[data-lang-switch]` 的链接由服务端按当前页渲染，若只在 `#main-content` 单容器下 SPA 换页，会残留上一整页加载时的旧链接（首页残留 `/en/`、`/ja/` 等首页链接 → 文章页切语言误跳各语言首页；或残留旧文章链接 → 误跳旧文章）；故 `containers: ['#main-content', '[data-lang-switch]']`。规则：凡 header 内由页面上下文（`.RelPermalink`/active 状态）生成的区块，一律加入 swup 容器，勿依赖 JS 事后改写。
 - 公式/图表：KaTeX/Mermaid 客户端渲染库与初始化监听置于 `<head>` 全站注入（仅受 `features.math/mermaid` 全局开关，**不再按页面 `math` 前件条件**），且必须在 swup 容器 `#main-content` 之外。原因：swup 换页以 innerHTML 替换容器，内嵌 `<script>/<link>` 不会执行；放容器内必然「首次打开不显示、刷新才出」（2026-11-25 修复）。首次渲染靠 `DOMContentLoaded`，SPA 换页靠 `theme:content-replaced`。
-- 搜索（Pagefind 1.6.0）：`exampleSite/pagefind.yml` 限定 `**/{posts,projects}/*/index.html`，只索引文章目录、结果按文章去重；`search` 开关或 `npm run build` 串联。
+- 搜索（Pagefind 1.6.0）：配置位于主题根 `pagefind.yml`，**不写 glob**（默认 `**/*.html` 全量扫描，新增/移动/嵌套任意 Content 子目录自动适配，无需改配置）；索引范围由页面标记把关——文章页 `div.xhs-content[data-pagefind-body]` + `h1[data-pagefind-title]` 只索引正文，首页/列表/分类等非文章页由 baseof 对 `<html>` 输出 `data-pagefind-ignore` 整页排除（`{{ if not .IsPage }}`）；`exclude_selectors` 仅兜底正文内代码块/图表。pagefind 从主题根读取配置（`site: exampleSite/public`），`search` 开关或 `npm run build` 串联。
 - 高亮（双轨）：① Pagefind `excerpt` 自带 `<mark>` 不可抹除；② 自定义 TreeWalker 对完整匹配词加 `search-ui__m-exact`。正文高亮用软底描边防干扰。
 - 跨页关键词：搜索结果链接带 `?kw=` → 文章页 `highlightFromUrl` 对 `data-pagefind-body` 高亮；挂载于首载 + `theme:content-replaced`，重跑前 `clearPageHighlights` 清残留。
+  - **查询词有效性分层**：≥2 字符的词都算有效；单个 CJK 汉字/假名/谚文也算完整关键词（真实需求如搜"的"），仅拉丁/数字单字符视为噪声过滤。
+  - **清空搜索框必须撤 kw**：用 `history.replaceState(history.state, …)` 删除地址栏 `?kw=` 并 `clearPageHighlights()`，否则 kw 常驻 URL，高亮刷新也清不掉；`replaceState` 须原样保留 `history.state`（swup 历史状态），否则破坏后退链。
+  - **输入即实时高亮正文**：正文高亮统一入口 `bodyHighlight(terms)` 有两类驱动——URL `?kw=`（首载/换页）与当前输入词（`runSearch` 触发）；空输入分支无条件 `clearPageHighlights()`，否则 URL 无 kw 时正文高亮会残留。
+  - **聚焦非空输入需重跑搜索**：收起面板走 `clearResults` 清空内容，此时仅 `openUi` 显示的是空面板；须用 `focusin` 委托在"输入非空且面板未激活"时重新 `runSearch` 出结果。
 - 分页 / 双向无限滚动：
   - 根级算 `$pager := .Paginate`，以 `(dict "page" . "pager" $pager)` 传风格 partial；风格层只消费页集，不再算分页。
   - 功能层 `_partials/pagination.html` 只输出通用钩子（`.infinite-pagination` + `data-*`）；JS/CSS 只消费通用类，**不得写风格类名**；各风格外观用 `[data-infinite-pagination]` 实现。
@@ -108,6 +112,7 @@ layouts/
 
 ### 7.2 SPA 与动态实例协作
 - 换页先 `destroy()` 旧实例再 `init()`，防监听器/观察器叠加；DOM 依赖操作等 `theme:content-replaced` 再执行。
+- **swup v4 地址栏时序（源码实证）**：点击导航先 `visit:start`，**抓取页面之前**就 `createHistoryRecord`（`history.pushState` 已写入新 URL 与 query，来自 `visit.to.url`），之后才 fetch→渲染→容器替换→`content:replace`→`page:view`。因此 `theme:content-replaced` 触发时 `window.location` 已是新页地址，跨页参数（如搜索 `?kw=`）可直接从地址栏读取，无需改用 `page:view`。
 
 ### 7.3 语言对象自定义字段放 params（详见 §3）
 - `langs.Language` 点语法访问自定义字段报错；用 `[languages.xx.params]` + `site.Language.Params.shortLabel | default label` 读取。

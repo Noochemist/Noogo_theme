@@ -97,7 +97,9 @@ Drop a `cover.*` file into a post's leaf bundle and it is picked up automaticall
 `[params.author]` 配置名称/头像/简介/邮箱；`[params.social]` 覆盖国内外主流平台，留空即不显示对应图标。
 
 ### 站内搜索 / Site Search
-[Pagefind](https://pagefind.app) 离线索引（`pagefind.yml` 只索引文章目录），支持空格多关键字模糊匹配、五语分词与命中高亮，无需外部服务。主题自带 `npm run build` 已串联 `hugo` 与 `pagefind`。
+[Pagefind](https://pagefind.app) 离线索引（`pagefind.yml` 位于主题根，全量扫描 HTML、索引范围由页面标记把关），支持空格多关键字模糊匹配、五语分词与命中高亮，无需外部服务。主题内置 `npm run build` 已串联 `hugo` 与 `pagefind`——文章页自动只索引正文、非文章页自动排除，**新增/移动 Content 子目录无需改配置**。
+
+在第 3 方站点中使用时：把主题根 `pagefind.yml` 复制到你的站点根，将 `site:` 改为构建输出目录（如 `public`），并在站点根运行 `npx pagefind` 即可。
 
 ### 分享 / Share
 文章页顶栏分享卡片：`[params.share].platforms` 配置平台列表（默认启用 weibo / qq / x / reddit / mastodon / facebook / telegram / linkedin / whatsapp），点击跳转对应分享端点；「更多」按钮调用浏览器原生系统分享，浏览器不支持时自动降级为复制链接。
