@@ -14,7 +14,7 @@
 | 4 | 语言 zh-hans/en | 扩展为 **5 语**（+ ja/ko/vi），按钮支持 `shortLabel`（字段放 `params` 子表） | 「可扩展更多语言」的落地 |
 | 5 | 五套风格 CSS 全启用 | 5 套 CSS 齐备，但模板仅 **xhs 接线**，其余回退 xhs | 与 Phase 4 迭代规划一致 |
 | 6 | KaTeX「构建时渲染」可选 | **客户端渲染 + 本地打包**（`vendor/katex-build.js` + 本地字体） | 消除 unpkg CDN 跨境延迟 |
-| 7 | Pagefind「可选集成」 | 已集成（`exampleSite/pagefind.yml` + `npx pagefind`），含双轨高亮 | 实施补齐 |
+| 7 | Pagefind「可选集成」 | 已集成（`HugMedia/pagefind.yml` + `npx pagefind`），含双轨高亮；`pagefind.yml` 于 2026-12-03 迁至主题根并去写死 glob（全量扫 HTML + 页面标记把关） | 实施补齐 |
 
 ## 一、整体架构
 ```
@@ -60,7 +60,7 @@ hugo.toml ──site.Params──▶ layouts/*.html ──Hugo Pipes──▶ as
 | npm 依赖 | dependencies：swup/preload/scroll/katex/mermaid；devDependencies：pagefind |
 | Chroma | `[markup.highlight] style="monokai"` + `_markup/render-codeblock.html` |
 | KaTeX | `vendor/katex-build.js`（import katex.mjs + auto-render）+ 本地 CSS |
-- `package.json` scripts：`build`= `cd exampleSite && hugo --minify && npx pagefind`；`dev`= `hugo server --disableFastRender`；`search`= `npx pagefind`。
+- `package.json` scripts：`build`= `cd exampleSite && hugo --minify && cd .. && npx pagefind`（pagefind 从主题根读配置）；`dev`= `cd exampleSite && hugo server --disableFastRender`；`search`= `npx pagefind`（主题根）。
 
 ### 4.2 CSS 架构
 ```
@@ -183,7 +183,7 @@ exampleSite/                     # 独立演示站（theme=HugMedia，5 语内�
 | CSS 纯原生 + Custom Properties | ✅ `styles/*.css` + `:root/--var` |
 | JS ESM | ✅ `type:"module"` + js.Build |
 | swup 优先、Turbo 备选 | ✅ swup v4 唯一实现 |
-| Pagefind | ✅ yml + shell，双轨高亮 |
+| Pagefind | ✅ 主题根 pagefind.yml（无写死 glob）+ shell，双轨高亮 |
 | 评论 giscus/utterances/twikoo/waline/disqus | ✅ 挂载点 + comments.js 常驻注入（2026-11-25 §7.12） |
 | KaTeX「构建时渲染」可选 | ⚠️ 客户端渲染但本地打包 |
 | 字体不依赖 Google Fonts | ✅ 系统字体栈；自托管预留 |

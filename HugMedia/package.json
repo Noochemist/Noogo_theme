@@ -6,9 +6,9 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "build": "cd exampleSite && hugo --minify && npx pagefind",
+    "build": "cd exampleSite && hugo --minify && cd .. && npx pagefind",
     "dev": "cd exampleSite && hugo server --disableFastRender",
-    "search": "cd exampleSite && npx pagefind"
+    "search": "npx pagefind"
   },
   "dependencies": {
     "@swup/preload-plugin": "^3.2.12",
