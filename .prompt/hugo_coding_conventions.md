@@ -137,10 +137,14 @@ layouts/
 - **窄屏卡片完全显示靠 JS 测量 clamp**：卡片 `absolute` 定位的 containing block 是分享按钮（`.share-wrap`），写死 `left` 相对按钮而非屏幕——纯 CSS 无法同时约束左右不超屏；`open`/`resize` 时测量按钮与视口，把期望视口左坐标 clamp 进 `[8, vw-cardW-8]` 再折算成相对按钮的 left（宽屏清除内联定位，`right:0` 默认）。
 - **两套社交配置**：`[params.social]`=站点所有者账号入口；`[params.share]`=把当前页转发给访客的公开端点。二者图标可复用 `socials/` 目录，但分享列表不得混入 blog/rss/email 等无公开分享端点的项。
 
-### 7.9 客户端渲染脚本必须放在 swup 容器外
-- KaTeX/Mermaid 等客户端渲染特性：vendor `<script defer>`、初始化/监听 `<script>`、所需 `<link rel=stylesheet>` 一律放 `<head>`（`#main-content` 之外），首载常驻 + 监听 `theme:content-replaced` 对换页内容重渲染。
-- 放 `#main-content` 内会被 swup 视为「要替换的内容」：新 HTML 里的脚本不被执行（innerHTML 语义），且换页后连 `<link>` 也一起被丢弃，表现为首次打开不显示、等多久都没用、刷新整页加载才显示。
-- 推论：只要站点开了 SPA，这类「按页面前件条件注入脚本」的懒加载策略不可用（首载页可能是首页，SPA 换页后脚本缺失），必须全站常驻，用全局 feature 开关而非页面参数做门控。
+### 7.9 客户端渲染脚本防 swup 丢弃：放在容器外 + 按需 loader 动态注入
+- **原理**：放在 `#main-content` 内的 `<script>/<link>` 会随 swup 换页被 innerHTML 替换丢弃，新 HTML 内脚本不执行，表现为首次打开不显示、刷新整页才出现——**任何静态引用的脚本资源都不能进容器**。
+- **正解（2026-11-30 演进，取代旧「全站常驻」守则）**：`features/katex.html`、`features/mermaid.html` 改为**轻量按需 loader**（置于 head、约 1KB 内联）：
+  1. 检测依据：公式 = `#main-content` 文本含 `$$`；图表 = 存在 `.highlight[data-lang="mermaid"]`；
+  2. 命中才 `document.head.appendChild` 动态注入 `<link>`/`<script>`（js.Build 原生产物），`loaded` 标志防重复加载、`onerror` 复位可重试；
+  3. 渲染入口 = script `onload`（首载）+ `theme:content-replaced`（SPA 换页），沿用 `window.katex`/`window.mermaid` 就绪守卫。
+- **关键洞察**：swup 丢弃的是「容器内静态节点」，动态 `appendChild` 注入的节点不受影响——故「内容检测 + 动态注入」既免疫 SPA、又可按需，无需再全站常驻；首载页是首页也不怕（`theme:content-replaced` 会对换页后的新内容重检测、懒加载 vendor）。
+- **loader 内联模板转义坑**：资源路径勿用 `jsonify` 输出后包在双引号（`var JS = {{ ... | jsonify }};`）——html/template 的 JS 上下文会把双引号转义为 `\"`（产物 `var JS = "\/js\/x.js"` 变量值含字面引号，动态注入 404）。应写 `var JS = '{{ $p | safeJS }}'` 单引号字面量 + `safeJS`；JS 上下文仅把斜杠转义为 `\/`，运行时等价。
 
 ### 7.10 favicon 与 OG 分享图（head/meta）
 - **favicon 走 Hugo Pipes**：`assets/images/favicon.png` 经 `resources.Get` 输出 `rel=icon` / `apple-touch-icon`，不硬编码静态路径。
