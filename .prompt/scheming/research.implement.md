@@ -48,7 +48,7 @@ hugo.toml ──site.Params──▶ layouts/*.html ──Hugo Pipes──▶ as
 - 依赖：swup@^4.10.0 + preload/scroll 插件；入口 `assets/js/spa/swup-loader.js`；`containers: ['#main-content', '[data-lang-switch]']`（语言切换块随换页刷新，见 §十七）。
 - `baseof.html`：`<main id="main-content" class="swup-transition-fade">`，header/footer 主体在容器外（SPA 不重挂）；**凡由页面上下文生成的 header 区块（如语言切换块）必须单列进容器随换页刷新**。
 - 增强：`animationSelector` 尊重 `prefers-reduced-motion`；`ignore: ['[data-no-swup]', '.lang-switch__item']`（语言切换点击仍走整页导航，语言态涉及 `<html lang>`）；替换后广播 `theme:content-replaced` 供 features 重挂载。
-- **2026-11-25 修复「图表/公式首次打开不显示、刷新才出」**：原 mermaid/katex 脚本位于 `page-xhs.html` 顶部，恰在 swup 容器 `#main-content` 内——swup 换页以 innerHTML 替换容器，内嵌 `<script>/<link>` 不执行，从首页 SPA 点击进入文章页时 vendor 库与初始化监听从未运行。修复：两 partial 迁移至 `head.html` 全站注入（`features.math/mermaid` 全局开关，katex 不再按页面 `math` 前件），首载 + `theme:content-replaced` 双路径渲染；详见编码规范 §4/§7.9。
+- **2026-11-25 修复「图表/公式首次打开不显示、刷新才出」**：原 mermaid/katex 脚本位于 `page-xhs.html` 顶部，恰在 swup 容器 `#main-content` 内——swup 换页以 innerHTML 替换容器，内嵌 `<script>/<link>` 不执行，从首页 SPA 点击进入文章页时 vendor 库与初始化监听从未运行。修复：两 partial 迁移至 `head.html` 全站注入（`features.math/mermaid` 全局开关，katex 不再按页面 `math` 前件），首载 + `theme:content-replaced` 双路径渲染；详见编码规范 §4/§7.9。**2026-11-30 演进为按需 loader + 动态注入**（正文有公式/图表才注入 vendor，取代全站常驻），见 §十九 与编码规范 §7.9。
 - 备选（Turbo / 自实现 fetch）未实落，仅记录降级链。
 
 ## 四、技术架构落地
@@ -293,3 +293,13 @@ exampleSite/                     # 独立演示站（theme=HugMedia，5 语内�
   - `code-copy.js` 仅向已有 head **追加 Copy 按钮**；跳过判据「**无 `data-lang` 且嵌套**」（`!hasAttribute('data-lang') && parentElement.closest('.highlight')`）——内层 Chroma wrapper 恒被跳，永不双标题。
 - **文章级 author 覆盖**：文章 front matter 设 `author` 时覆盖站点作者，`page-xhs` / `card-xhs` / `head/meta.html` 三处同步实现（读取顺序与代码见编码规范 §7.16），显示与 SEO 一致。
 - 两轮修复均已构建验证（`hugo --quiet` 产物含 `.codeblock-head` 结构、meta/JSON-LD author 正确）。
+
+## 十九、2026-11-30 迭代（续）：KaTeX/Mermaid 按需加载（长文加载优化）
+- **动机数据**：正文实测仅 ~20KB（`swup-hugo.md`，1793 词），「长文加载慢」的真正大头是 `features.math/mermaid` 开启后**全站无条件注入**的 `katex.min.css` + `katex-build.js` + `mermaid-build.js`（体积最大的本地 vendor），无公式/图表页也整包加载。
+- **方案**：`features/katex.html`、`features/mermaid.html` 重构为**按需 loader**（约 1KB 内联，置 `<head>`）：
+  - 检测依据：公式 = `#main-content` 文本含 `$$`；图表 = 存在 `.highlight[data-lang="mermaid"]`；
+  - 命中才动态 `appendChild` 注入 js.Build 产物，`loaded` 防重、`onerror` 复位；渲染 = script `onload` + `theme:content-replaced` 双路径；
+  - 动态注入节点不受 swup「容器内 innerHTML 替换」影响，既免 SPA 限制又可按需，取代旧「全站常驻」。
+- **产物验证**：`hugo --quiet` 后无公式/图表页静态引用计数为 0（loader 仍在，内联约 1KB）；`swup-hugo` 页含 mermaid 图、loader 内路径正确（`\/` 转义运行等价）；首载页是首页、SPA 进入含图文章 → `theme:content-replaced` 触发懒加载注入。
+- **剩余优化（未实施）**：静态托管 gzip/brotli + CDN 属部署层，无需主题改动；正文分段懒加载经评估收益≈0（正文仅几十 KB）不采用；图片 lazy 可在处理 bundle 图时随 figure shortcode 一并加。
+- 模板转义坑与 loader 范式沉淀于编码规范 §7.9。
