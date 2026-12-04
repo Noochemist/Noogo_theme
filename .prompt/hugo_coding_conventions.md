@@ -235,3 +235,25 @@ layouts/
 - **active 高亮换页重算**：侧栏常驻 ⇒ 保留的是旧页渲染的 active，`theme:content-replaced` 后按 `location.pathname` 与各链接 `a.pathname`（去尾部斜杠）比对重算 `active` + `aria-current`，不依赖服务端 `is-menu-current`。
 - **生命周期**：侧栏常驻监听不随容器重建——在 `features/index.js` 中**不进 rewire 列表**、initOnce 一次挂载；`cleanup` 对称移除监听。
 - **抽屉契约保持不变**：窄屏抽屉由 `body.nav-drawer-open` + `.xhs-sidenav` 类驱动，常驻主导航与页内抽屉共用；汉堡 `aria-controls` 同时指向二者 id。
+
+### 7.18 关于页（kind=page）复用 Section 布局，不搞专属模板
+- **决策背景**：曾为避免文章页副作用而给 about 定制 `.xhs-copy` 容器，导致 about 与 Section 页文字位置（标题/正文边距、`xhs-layout` 起始位置）不一致，SPA 互切时文字跳变不和谐。结论：**关于页直接复用 Section 模板**，不新增专属样式，等有具体需求再单独定制。
+- **实现**：`layouts/about/page.html` 渲染与 `section-xhs.html` 完全一致的 `.xhs-layout > section > .xhs-section-head（h1.xhs-section-title + .xhs-section-desc 放 .Content）`；**不输出** `<article>`（无目录/无文章头）、不渲染卡片网格、无评论区。
+- **body 类直出 is-list**：about 是 kind=page 默认被 `baseof` 判为 `is-page`，会隐藏常驻主导航。故 baseof 中 body 类改为可被子模板覆盖的 `body-state` block（`layouts/about/page.html` 内 `define "body-state"` 输出 `is-list`），其余页面走默认 `if .IsPage` 分支，行为不变。双保险仍生效：服务端直出 `is-list` + JS `syncSidenav` 因容器内无 `<article>` 换页同步为 `is-list`。
+- **只有真正的定制页（如品牌官网落地页）才值得专用模板**；纯内容页想与 Section 对齐时优先复用 Section 模板布局，避免复制 80% 结构再补 `data-pagefind-body` 等造成漂移。
+
+### 7.19 文章页面包屑：partial 递归祖先链 + 截断（首页 > Section > … > 标题）
+- **需求**：仅文章页左侧目录栏最上部（顶栏下方）显示面包屑，层级 `首页 > 一级 Section > 中间层级 > 文章标题`；中间层级（如 成语合集）可缺省；空间不足时中间层级优先省略。
+- **祖先链收集（`_partials/page/breadcrumb-chain.html`）**：partial 无参自递归沿 `.Parent` 向上（首页 `.Parent` 为 nil 终止），返回 `[首页, …, 当前页]` 有序 slice。v0.168+ 支持 partial 内 `return` 返回拼装值：
+  ```go
+  {{- $result := slice }}
+  {{- with .Parent }}{{ $result = partial "page/breadcrumb-chain.html" . }}{{ end }}
+  {{- $result = $result | append . }}{{ return $result }}
+  ```
+- **⚠️ `.Parent` 链只含带 `_index.md` 的层级**：无 `_index.md` 的中间目录不构成 section，子页 `.Parent` 会越过它直连最近祖先 section——该目录名不会出现在面包屑中（实测 `coding/temp-feature/` 被跳过）；需要某层级入链 = 必须补 `_index.md`。
+- **截断规则（2026-12-04 修订）**：无中间层级（链 ≤3 节点）时完整显示；**一旦存在中间层级（≥4 节点）即折叠为 `…`**——旧版「>4 才折叠」下 4 层中文链实测约 238px，已超 12rem 侧栏下限，长标题必挤占，故收紧为「≥4 即折叠」。折叠形态为 `首页 › Section… › 标题`：省略号是 **section 项内 `<span>`**（`aria-hidden` + `title="中间层级已省略"`），紧随第二层级文本——**无独立分隔符**（`li + li::before` 只在 li 之间生成，span 在 li 内不产生「›」），省一次分隔符宽度。当前项 `aria-current="page"`、品牌色加粗、文本外包 `<span>`。
+- **首页禁缩（2026-12-04 二次修订）**：`首页` 在长标题下会被压成「首…」。⚠️ **禁缩对象必须是 `li`（ol 的直接 flex item），而非其内层 `a`**——首次修复只禁了内层 `a`，但 `li` 仍以 `flex: 0 1 auto` + `min-width: 0` 被 ol 压窄，`li { overflow: hidden }` 直接把「首页」裁成「首」，内层禁缩完全无效（实测反馈确认）。正确写法：`.xhs-breadcrumb li:first-child { flex: 0 0 auto; min-width: auto }`（first+multi 饼：`min-width:auto` 让该项下限为内容宽，配合 `flex-shrink:0` 彻底不缩）；「…」span 亦 `flex: 0 0 auto`。其余可缩写项（Section、当前标题）各自 ellipsis 按优先级收缩，`flex:1 1 auto` 的当前项会先行吸收全部负空间。
+- **⚠️ flex li 中长文本不自动省略，会压住相邻分隔符（实测「分隔符与导航文字重叠」根因）**：`li` 是 flex 容器，裸文本/`a` 是匿名/显式 flex item，其 `min-width:auto` 不缩、`li` 无 `overflow` 时文本越界压到下一个 `::before`。修正：每项 `a` 与当前项 `<span>` 各自 `min-width:0` + `overflow:hidden` + `text-overflow:ellipsis` + `white-space:nowrap` 独立省略，`li { overflow:hidden }` 兜底；分隔符 `::before` 加 `flex:0 0 auto` 固定盒位。
+- **长标题方案取舍**：采纳用户「中间层级省略」；「固定显示两字+…」过于激进不采（CSS 逐项省略按可用宽度自动保留字符数）；「hover 跑马灯」需 JS、悬停位移破坏可预测性，暂不实现——完整文本统一走原生 `title` 悬浮提示，后续要跑马灯再单独加。
+- **一处注入、双形态覆盖**：面包屑 partial 放 `page-sidebar-xhs.html` **最顶部**——桌面 `.xhs-toc` 与窄屏汉堡抽屉 `#xhs-sidenav-page` 共用该 partial，不重复代码；且仅文章页布局 `page-xhs.html` 调用它，其他页面天然无面包屑。
+- **分隔符**：伪元素 `li + li::before { content: "›" }`，色用 **`--color-muted`**（#9aa5b1）——`--color-line`（#e4e7eb）近背景色不可见、`--color-fg-soft`（#52606d）与链接同色难区分，故取其中间档；不占 DOM 文本、无需 i18n；全链文本复用 `--text-sm`/`--color-fg-soft`/`--color-brand`，不新增独立令牌。

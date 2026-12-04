@@ -635,6 +635,75 @@ body.is-page #xhs-sidenav-main { display: none; }
   overflow-y: auto;
   padding-right: 0.5rem;
 }
+/* 文章页面包屑（左栏/抽屉最顶部，顶栏下方）：首页 > Section > ... > 标题；
+   与目录同字号同浅色，当前项用品牌色加粗；对自身长度超限项做省略显示 */
+.xhs-breadcrumb {
+  font-size: var(--text-sm);
+  margin-bottom: 1.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--color-line);
+}
+.xhs-breadcrumb ol {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.xhs-breadcrumb li {
+  display: flex;
+  align-items: center;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-fg-soft);
+}
+/* 首页禁缩：li 是 ol 的 flex item —— 只禁内层 a 没用，li 被压窄时 overflow:hidden 会把「首页」裁成「首」 */
+.xhs-breadcrumb li:first-child {
+  flex: 0 0 auto;
+  min-width: auto;
+}
+/* 折叠形态：第二层级后紧跟省略号（省去一个分隔符），整项为点击区 */
+.xhs-breadcrumb-section {
+  gap: 0.1rem;
+}
+.xhs-breadcrumb li + li::before {
+  content: "›";
+  flex: 0 0 auto;
+  margin: 0 0.3rem;
+  color: var(--color-muted);
+}
+.xhs-breadcrumb a {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-fg-soft);
+}
+.xhs-breadcrumb a:hover {
+  color: var(--color-brand);
+  text-decoration: none;
+}
+.xhs-breadcrumb .xhs-breadcrumb-current {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--color-brand);
+  font-weight: var(--weight-medium);
+}
+.xhs-breadcrumb .xhs-breadcrumb-current span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.xhs-breadcrumb .xhs-breadcrumb-ellipsis {
+  flex: 0 0 auto;
+  font-style: normal;
+  color: var(--color-muted);
+}
 /* 文章所属标签（位于目录下方；抽屉/左栏共用，胶囊风格与左栏标签阵列一致） */
 .xhs-page-tags {
   margin-top: 1.25rem;

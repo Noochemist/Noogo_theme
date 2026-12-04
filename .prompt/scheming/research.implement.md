@@ -310,3 +310,17 @@ exampleSite/                     # 独立演示站（theme=HugMedia，5 语内�
 - **方案（§7.17 常驻模式）**：主 sidebar 上移至 **baseof 根级、容器外**（`<main>` 之前），独立 id `xhs-sidenav-main`；`home-xhs`/`section-xhs` 删除原 sidebar 调用（数组 `$page` 变量一并清理）；文章页窄屏抽屉 `#xhs-sidenav` 保持容器内不变，与常驻导航 id 不冲突；汉堡 `aria-controls` 双 id 同指。
 - **换页同步（topbar.js `syncSidenav`）**：`theme:content-replaced` 后按 `#main-content` 内是否存在 `article` 判定文章/列表，刷新 body `is-page`/`is-list`（CSS `body.is-page #xhs-sidenav-main{display:none}` 控制显隐）；主导航 active 按 `location.pathname` 与 `a.pathname`（均去尾部斜杠）比对重算 + `aria-current`。`features/index.js` 中 topbar 不随 rewire 重建（常驻监听一次挂载）。
 - **产物验证（exampleSite 构建实证）**：首页/Section/分类页 `body` 均直出 `is-list`、`#xhs-sidenav-main` 在 `#main-content` 外；文章页 `body` 直出 `is-page`、主导航在容器外、页内抽屉 `xhs-sidenav-page` 与容器共存；JS/CSS 产物中 `syncSidenav`、`body.is-page #xhs-sidenav-main` 规则均已落盘。
+
+## 二十一、2026-12-03 迭代（收尾）：关于页复用 Section 布局（消除 SPA 互切文字跳变）
+- **用户决策**：为避免「避免文章页副作用而给 about 定制 `.xhs-copy`」带来 about 与 Section 页文字起始位置/边距不一致、SPA 互切时文字跳变不和谐，用户**拒绝全部专属模板写入**，明确「关于页直接复用 Section 模板，等以后有需求再特别修改」。
+- **实现（§7.18，最终版）**：新建 `layouts/about/page.html`——渲染与 `section-xhs.html` 完全一致的 `.xhs-layout > section > .xhs-section-head`（`h1.xhs-section-title` + `.xhs-section-desc` 放 `.Content`）；**不输出** `<article>`（无目录/文章头）、不渲染卡片网格、无评论区，无任何专属 class。
+- **关键改造**：about 是 kind=page，`baseof` 默认 body 类按 `.IsPage` 输出 `is-page` 会隐藏常驻主导航。`baseof.html` 因此将 body 类判定改为可覆盖的 `body-state` block（默认 `if .IsPage` 分支不变），about 模板内 `define "body-state"` 直出 `is-list`；配合 JS `syncSidenav`（容器内无 `article` → `is-list`）双保险生效，左侧导航与首页/Section 页一致常驻。
+- **产物验证（exampleSite 构建实证）**：zh/en about 页 `body class="style-xhs is-list"`，`xhs-section-head/xhs-section-title/xhs-section-desc` 结构、起始位置与 posts Section 页完全一致；posts 页 `is-list`、文章页 `is-page`、首页 `is-list` 均不受影响。
+- **一行结论**：纯内容单页（about 等）对齐 Section 的最短路径 = 复用 Section 头部布局，不注 `data-pagefind-body` 不造专属容器；只有真正要定制信息架构的落地页才开专用模板。
+
+## 二十二、2026-12-04 迭代：文章页面包屑导航（仅文章页、左栏顶部）
+- **需求**：仅在文章页左侧目录栏最上部（顶栏下方）添加面包屑 `首页 > 一级 Section > …中间层级… > 标题`；一级 Section 为 Content 根目录内容目录（文章/编程/合集），中间层级（如成语合集）可缺省；空间不足时中间层级优先省略。
+- **方案**：`_partials/page/breadcrumb-chain.html`（partial 自递归沿 `.Parent` 收集祖先链，v0.168 支持 partial `return`）+ `_partials/page/breadcrumb.html`（渲染与截断，省略号为 `…`）；**插入 `page-sidebar-xhs.html` 最顶部**——桌面 `.xhs-toc` 与窄屏汉堡抽屉 `#xhs-sidenav-page` 共用该 partial，一处改动双形态生效；面包屑 partial 仅被文章页布局 `page-xhs.html` 调用，无其他页面输出路径。
+- **省位与样式（2026-12-04 迭代修订）**：无中间层级（链 ≤3）时完整显示；存在中间层级（≥4 节点）即折叠为 `首页 › Section… › 标题`——省略号并入 section 项内（无独立分隔符，省一个 `›` 宽）；首页**禁缩 `li`**（`flex:0 0 auto` + `min-width:auto`；禁内层 `a` 无效——li 才是 ol 的 flex item，被压窄后 `overflow:hidden` 裁剪成「首」）；分隔符改 `--color-muted` 提升可见度；长标题每项 `a`/`<span>` 独立 `min-width:0` + `text-overflow:ellipsis` 逐项省略（裸文本放 flex li 不参与省略、越界压住相邻分隔符，即「分隔符与文字重叠」根因），完整文本走 `title` 悬浮。
+- **产物验证（exampleSite 构建实证）**：`collects/idioms/idiom-01-hua-she-tian-zu` 折叠链渲染为 `首页 › 内容合集… › 画蛇添足`（省略号并入 section 项、无独立分隔符，桌面左栏与窄屏抽屉两处均输出，`title` 均带全称）；`posts/code-optimization` 无中间层为 `首页 › 文章 › 代码优化示范与阅读计时` 完整显示；首页/Section/分类/标签/about 构建产物均无 `xhs-breadcrumb`；样式已入 `css/styles/xhs.css`（分隔符 `--color-muted`、`li:first-child` 禁缩、`a`/`span` 逐项省略规则落盘）。
+- **附注**：折叠分支已由 4 层 idiom/figure 页实证（不再仅逻辑覆盖）；更深场景（5+ 层全带 `_index.md`）行为一致——中间全部折叠。
