@@ -36,6 +36,10 @@
   other = "グリッド/リスト表示切り替え"
 [toc]
   other = "目次"
+[tocExpandAll]
+  other = "すべての見出しを展開"
+[tocCollapseAll]
+  other = "すべての見出しを折りたたむ"
 [minutes]
   other = "分"
 [readingTime]

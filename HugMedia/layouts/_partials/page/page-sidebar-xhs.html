@@ -2,7 +2,8 @@
        面包屑（文章页必备，置于最顶部）+ 目录（features/toc 开启且文章允许时输出）
        + 该文章所属标签；目录/标签任一项为空时对应小节自动省略 */}}
 {{- partial "page/breadcrumb.html" . }}
-{{- partial "features/toc.html" . }}
+<div class="toc-frame-scroll">
+  {{- partial "features/toc.html" . }}
 {{- with .GetTerms "tags" }}
   <section class="xhs-page-tags" aria-label="{{ i18n "tags" | default "标签" }}">
     <h3 class="xhs-page-heading">{{ i18n "tags" | default "标签" }}</h3>
@@ -12,4 +13,5 @@
       {{- end }}
     </ul>
   </section>
+</div>
 {{- end }}

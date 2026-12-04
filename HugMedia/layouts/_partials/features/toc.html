@@ -3,7 +3,11 @@
   {{- if ne .Params.toc false }}
     {{- with .TableOfContents }}
       <nav class="toc" aria-label="Table of contents">
-        <p class="toc__title">{{ i18n "toc" | default "目录" }}</p>
+        <p class="toc__title">
+          {{ i18n "toc" | default "目录" }}
+          <button type="button" class="toc-expand-all" aria-expanded="false"
+            aria-label="{{ i18n "tocExpandAll" | default "展开全部子标题" }}"></button>
+        </p>
         {{ . }}
       </nav>
     {{- end }}

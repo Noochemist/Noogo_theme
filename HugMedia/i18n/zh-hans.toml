@@ -36,6 +36,10 @@
   other = "切换网格/列表视图"
 [toc]
   other = "目录"
+[tocExpandAll]
+  other = "展开全部子标题"
+[tocCollapseAll]
+  other = "折叠全部子标题"
 [minutes]
   other = "分钟"
 [readingTime]
