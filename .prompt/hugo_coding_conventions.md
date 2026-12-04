@@ -252,8 +252,65 @@ layouts/
   ```
 - **⚠️ `.Parent` 链只含带 `_index.md` 的层级**：无 `_index.md` 的中间目录不构成 section，子页 `.Parent` 会越过它直连最近祖先 section——该目录名不会出现在面包屑中（实测 `coding/temp-feature/` 被跳过）；需要某层级入链 = 必须补 `_index.md`。
 - **截断规则（2026-12-04 修订）**：无中间层级（链 ≤3 节点）时完整显示；**一旦存在中间层级（≥4 节点）即折叠为 `…`**——旧版「>4 才折叠」下 4 层中文链实测约 238px，已超 12rem 侧栏下限，长标题必挤占，故收紧为「≥4 即折叠」。折叠形态为 `首页 › Section… › 标题`：省略号是 **section 项内 `<span>`**（`aria-hidden` + `title="中间层级已省略"`），紧随第二层级文本——**无独立分隔符**（`li + li::before` 只在 li 之间生成，span 在 li 内不产生「›」），省一次分隔符宽度。当前项 `aria-current="page"`、品牌色加粗、文本外包 `<span>`。
-- **首页禁缩（2026-12-04 二次修订）**：`首页` 在长标题下会被压成「首…」。⚠️ **禁缩对象必须是 `li`（ol 的直接 flex item），而非其内层 `a`**——首次修复只禁了内层 `a`，但 `li` 仍以 `flex: 0 1 auto` + `min-width: 0` 被 ol 压窄，`li { overflow: hidden }` 直接把「首页」裁成「首」，内层禁缩完全无效（实测反馈确认）。正确写法：`.xhs-breadcrumb li:first-child { flex: 0 0 auto; min-width: auto }`（first+multi 饼：`min-width:auto` 让该项下限为内容宽，配合 `flex-shrink:0` 彻底不缩）；「…」span 亦 `flex: 0 0 auto`。其余可缩写项（Section、当前标题）各自 ellipsis 按优先级收缩，`flex:1 1 auto` 的当前项会先行吸收全部负空间。
+- **首页禁缩（2026-12-04 二次修订）**：`首页` 在长标题下会被压成「首…」。⚠️ **禁缩对象必须是 `li`（ol 的直接 flex item），而非其内层 `a`**——首次修复只禁了内层 `a`，但 `li` 仍以 `flex: 0 1 auto` + `min-width: 0` 被 ol 压窄，`li { overflow: hidden }` 直接把「首页」裁成「首」，内层禁缩完全无效（实测反馈确认）。正确写法：`.xhs-breadcrumb li:first-child { flex: 0 0 auto; min-width: max-content }`（`min-width: max-content` 让该项下限为内容宽，配合 `flex-shrink:0` 彻底不缩）；「…」span 亦 `flex: 0 0 auto`。其余可缩写项（Section、当前标题）各自 ellipsis 按优先级收缩，`flex:1 1 auto` 的当前项会先行吸收全部负空间。
 - **⚠️ flex li 中长文本不自动省略，会压住相邻分隔符（实测「分隔符与导航文字重叠」根因）**：`li` 是 flex 容器，裸文本/`a` 是匿名/显式 flex item，其 `min-width:auto` 不缩、`li` 无 `overflow` 时文本越界压到下一个 `::before`。修正：每项 `a` 与当前项 `<span>` 各自 `min-width:0` + `overflow:hidden` + `text-overflow:ellipsis` + `white-space:nowrap` 独立省略，`li { overflow:hidden }` 兜底；分隔符 `::before` 加 `flex:0 0 auto` 固定盒位。
 - **长标题方案取舍**：采纳用户「中间层级省略」；「固定显示两字+…」过于激进不采（CSS 逐项省略按可用宽度自动保留字符数）；「hover 跑马灯」需 JS、悬停位移破坏可预测性，暂不实现——完整文本统一走原生 `title` 悬浮提示，后续要跑马灯再单独加。
 - **一处注入、双形态覆盖**：面包屑 partial 放 `page-sidebar-xhs.html` **最顶部**——桌面 `.xhs-toc` 与窄屏汉堡抽屉 `#xhs-sidenav-page` 共用该 partial，不重复代码；且仅文章页布局 `page-xhs.html` 调用它，其他页面天然无面包屑。
 - **分隔符**：伪元素 `li + li::before { content: "›" }`，色用 **`--color-muted`**（#9aa5b1）——`--color-line`（#e4e7eb）近背景色不可见、`--color-fg-soft`（#52606d）与链接同色难区分，故取其中间档；不占 DOM 文本、无需 i18n；全链文本复用 `--text-sm`/`--color-fg-soft`/`--color-brand`，不新增独立令牌。
+
+### 7.20 目录折叠 + 双 TOC 高亮滚动（toc.js 2026-12-04 迭代）
+- **需求三类**：① 目录父级标题左侧折叠箭头（**默认全部折叠**、点击展开、标题栏可批量折叠/展开）；② 桌面左栏与窄屏汉堡抽屉**两处**目录都随滚动高亮；③ 高亮后目录**自身**滚动到对应位置（点击/滚动文章时目录跟随）。
+- **折叠不注册表**：不可改 Hugo 原生 `.TableOfContents` 输出（服务端无状态），采用**运行时注入**——`installToggles()` 遍历 `.toc` 内每个含 `:scope > ul` 的 `li`，`insertBefore` 注入 `<button class="toc-toggle" aria-expanded="false">`（**默认全部折叠**，仅一级目录可见；幂等守卫重复注入）。折叠状态纯 CSS 驱动：`.toc-toggle[aria-expanded="false"] ~ ul { display:none }`（通用兄弟选择器，`button ~ ul` 无需改 DOM 结构）；箭头用 `button::before` 的 CSS 三角（`border-left` 色块 + 上下透明边框），`[aria-expanded="false"]` 旋转 90°。`aria-label` 按 `document.documentElement.lang` 前缀 `zh` 输出「折叠/展开子标题」双语。
+- **全部折叠/展开按钮（2026-12-04 新增）**：`.toc__title` 末尾静态放置 `<button class="toc-expand-all">`（i18n 键 `tocExpandAll`/`tocCollapseAll`，5 语言齐备）。行为：点击时取 `aria-expanded` 反相后对**每个** `.toc-toggle` 批量设置状态（`aria-expanded` 语义即「当前是否全部展开」，展开则折叠全部、否则展开全部）；任一单个折叠按钮被点后 `syncAllToggleState()` 重算「是否全部展开」同步标题按钮状态。按钮无子级时（`.toc-toggle` 数量为 0）直接 `hidden` 隐藏，多份 `.toc`（桌面左栏/窄屏抽屉）各自独立，`dataset.bound` 防重复绑定。
+- **布局避让（统一箭头槽，2026-12-04 修订）**：`div.toc li { position:relative }` 供按钮绝对定位（按钮**只占父项一行行盒**——`height: calc(var(--text-sm)*var(--leading-normal) + var(--space-1)*2)`，**禁止 `top:0;bottom:0` 拉伸**，否则按钮铺满含子目录的整个 li，折叠/展开时 li 高变化、flex 居中箭头上下跳动）。**箭头槽是所有 `.toc a` 的统一 `padding-left: calc(var(--space-2) + 1em)`（约 22px）**——不区分是否有子级，保证同层级项（有无箭头）文字起点一致、绝无错位；层级感**单独**由子 `ul` 的 `space-4` 缩进承担（父 22px / 子 38px，差 16px）。⚠️ 不可退回「只给 `li.has-children > a` 加 padding」方案：那会造成 ① 父项被箭头槽顶到子项右侧、父子近乎同线；② 无箭头同层级项与有箭头项两侧错位——两个视觉缺陷（2026-12-04 实测坑）。箭头 `opacity:0.55` 半透明弱化装饰，hover 转品牌色并恢复不透明（`opacity:1`）。
+- **双 TOC 遍历范式**：文章页由 `page-sidebar-xhs.html` 输出**两份** `.toc`（桌面 `.xhs-toc` / 窄屏 `#xhs-sidenav.xhs-sidenav-page`），用 `$$('.toc', scope)` 枚举，`links` 跨全部实例合并；`getElementById` 去重收集锚点 id。**不再绑定首个 `.toc`**（早前 §7.8 附近记载的「TOC 只绑首个 .toc」已过时）。
+- **目录容器自滚动**：高亮切换时 `revealInContainer(link)`，滚动目标改为 `(link.closest('.xhs-toc') && link.closest('.toc')) || link.closest('.xhs-sidenav, .toc--sticky')`——桌面左栏滚列表区 `.toc`（头部框体固定后唯一滚动区，见 §7.21），抽屉 `.xhs-sidenav` / `.toc--sticky` 仍滚各自容器（若仍滚 `overflow:hidden` 的 `.xhs-toc` 会静默失效）。把高亮项顶部对齐到可视区**头部留空**——`target = sc.scrollTop + (l.top - r.top) - Math.min(r.height*0.2, 32)`，`scrollTop = clamp(0, target, scrollHeight - r.height)`。**不做「越界才拉回底部」**（旧策略会让高亮项沉到容器底、视觉上「正文标题在顶端→目录高亮在底端」错配）。⚠️ 隐藏容器（`display:none`）的 rect 全 0，须先 `if (!r.height || !r.width) return` 守卫；同一逻辑对桌面左栏与窄屏抽屉（`.xhs-sidenav`）同时生效。
+- **滚动自动展开折叠祖先（2026-12-04 新增）**：与「默认全部折叠」配套——若高亮目标项被折叠祖先隐藏（`display:none` 下链接无高度、`revealInContainer` 本就不会生效），`setActive()` 内先调 `expandAncestors(link)` 沿 `li` 祖先链向上（`li.parentElement?.closest('li')` 跨中间 `ul` 逐级找父项）把每个带 `.toc-toggle` 且未展开的父项 `setToggleState(toggle, true)`，再 `syncAllToggleState` 同步标题栏「全部折叠/展开」状态，最后 `revealInContainer` 定位。幂等（已展开跳过），双向兼容——自动展开只负责「当前路径可见」，**不自动收回**，避免覆盖用户手动折叠意图；首屏 `onScroll()` 亦生效。
+- **sticky 目录底部让位固定页脚（2026-12-04 修订）**：xhs 风格页脚是 `position:fixed; bottom:0`（`--footer-h`=3.75rem），若目录容器 `max-height` 只算到视口底，则容器下半部被页脚**物理遮挡**、高亮项滚到那看不见。修复：`.xhs-toc` / `.toc--sticky` 的 `max-height` 额外减去 `var(--footer-h, 0rem)` + `var(--space-2)` 让位。
+- **与平滑滚动无冲突**：折叠按钮是 `<button>` 非 `a[href^="#"]`，天然不命中 `smooth-scroll.js` 锚点委托；点击折叠仅 CSS 显隐、不产生 scroll 事件干扰 window scrollspy。
+- **约定**：箭头用 `button` 而非 `a`（避免与锚点委托/URL hash 冲突），可键盘聚焦、`aria-expanded` 语义完善。
+
+### 7.21 滚动容器固定头部框体：头条脱离滚动流，折叠/跟随滚动不再位移（xhs 目录栏 2026-12-04）
+- **需求两类根因同源**：① 目录随读滚动时面包屑被「滚出栏顶」，视觉上像被顶栏下方一整行不可见区域盖住；② 点「全部折叠」时面包屑**跳跃式重现**，视觉紊乱。
+- **根因**：左栏 `.xhs-toc` 是唯一滚动视口（`overflow-y:auto` + `max-height`），面包屑 + 目录标题 + 列表全躺在**同一份滚动内容**里——阅读跟随滚动把整栏内容上滚、头条滚出栏顶；全部折叠使内容高度骤减触发 **scrollTop 钳制**、头条跳回视口。所谓「不可见遮挡带」**不是 DOM 元素**：顶栏毛玻璃（`backdrop-filter:blur(8px)` + 86% 背景不透明度）在顶栏下沿形成渐变区 + `main` 顶部 `--space-8` 内边距构成空带，叠加「头条被滚出栏顶」后呈现为「被一栏不可见的东西盖住」。
+- **解法（用户选定的方案3，纯 CSS、无模板变更）**：**头部框体 = 面包屑 + 目录标题（含全部折叠）固定不动，列表区独立滚动**——
+  1. `.xhs-toc { display:flex; flex-direction:column; overflow:hidden }`——自身不再是滚动容器；
+  2. `.xhs-toc .xhs-breadcrumb { flex:0 0 auto }` 与 `.xhs-toc .xhs-page-tags { flex:0 0 auto }`——**弹性钉头**（不缩放）；
+  3. `.xhs-toc .toc { flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain }`——**唯一滚动区**；⚠️ `min-height:0` 是 flex 子项得以溢出滚动的关键前提（缺省等于 `.toc` 最少撑到内容高，整栏超 `max-height` 被裁）；
+  4. `.xhs-toc .toc__title { position:sticky; top:0; z-index:1; background:var(--color-canvas); margin-bottom:0; padding-bottom:var(--space-2) }`——标题连同全部折叠按钮 sticky 钉在列表区顶，`margin→padding` 转内衬让底色铺满原间隙，列表项滚过时不透字。
+- **⚠️ 不可用「多个兄弟各自 sticky」组装框体**：两个相邻 sticky 兄弟同 `top:0` 滚动后会互相叠压（sticky 不感知兄弟碰撞）。正确范式 = **滚动容器内的单个 sticky（标题）+ 滚动容器外的非滚动 flex 钉头（面包屑）** 分层合成。
+- **JS 同步**：`revealInContainer` 滚动目标随之改为「桌面滚 `.toc` 列表区、抽屉/`.toc--sticky` 滚各自容器」（见 §7.20）。
+- **收窄顶带 + 消除栏体位移**：`.xhs-article { margin-top: calc(-1*var(--space-4)) }` 把栏体从 `main` 顶部内边距（`--space-8`=2rem）上收 1rem → 面包屑距顶栏缩至 1rem；此时栏体**静态位恰好等于 sticky 钉位**（`navbar + 1rem`），栏体自始至终零垂直位移——“目录随滚上移”与“面包屑被盖”一并消除。
+- **⚠️ 热区左延伸必须随滚动容器下沉（2026-12-04 派生回归实测）**：折叠箭头「左方热区」按钮按 `--toc-edge` 向左越界伸进容器左内边距（`left:-edge; width:槽+edge; padding-left:edge`）。方案③把滚动容器从 `.xhs-toc` 下沉到 `div.toc` 后，**overflow 裁剪边界随之左移**——越界段滑出 `.toc` 内容盒被裁掉，悬停/点击统统失效（箭头本体仍在盒内照常工作，症状表现为「只有箭头左方大片留白无反应」）。修复：`.xhs-toc .toc` 也加 `margin-left: calc(-1*var(--toc-edge)); padding-left: var(--toc-edge)`，让留白落入 `.toc` 自身 **padding 盒**（overflow 裁剪区 = padding 盒，padding 内不裁、可命中）；同时 `.xhs-toc` 原有的负边距/回补**必须保留**——它负责把 `.toc` 左移的盒吸收进自己的 padding（裁剪边界），否则 `.xhs-toc` 的 `overflow:hidden` 会裁在更右处、整段又失效。**通则**：凡「按钮/装饰按某个距容器左缘的变量向左越界」时，越界量必须落进**最近的可裁剪祖先**（滚动容器）的 padding 盒；滚动容器一旦下沉/替换，该「负 margin + 等量 padding 回补」必须同步下移，否则静默回归。
+- **同构收敛范式（2026-12-04 同日后化简：双容器→通用类）**：桌面左栏与窄屏抽屉的固定头部框体本同构，此前两侧用各自专属选择器（`.xhs-toc .toc` / `.xhs-sidenav` 等）各写一份，形成两套对立维护。**收敛为通用框体类是更稳的范式**——
+  1. 容器：两侧 `<aside>` 同挂 `toc-frame` 通用类，`.toc-frame { display:flex; flex-direction:column; overflow:hidden }`（容器自身不滚动）；
+  2. 唯一滚动区：`.toc-frame-scroll { flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; margin-left:calc(-1*var(--toc-edge)); padding-left:var(--toc-edge) }`——**热区「负 margin+padding 回补」手法建立在滚动区自身**（通则上一条的落位点直接在此），标签**回归滚动区末尾一体滚动**、不再 `flex:0 0 auto` 钉底（钉底+钉头双重挤压可用高度）；
+  3. 钉头：`.toc-frame .xhs-breadcrumb { flex:0 0 auto }`；`.toc-frame-scroll .toc__title { position:sticky; top:0; z-index:1; background:var(--toc-frame-surface, var(--color-canvas)) }`——**浮层语境须把背景色抽成变量**（`.xhs-sidenav { --toc-frame-surface: var(--color-surface) }`），否则抽屉浮层里 sticky 标题仍透底；
+  4. JS 滚动目标随同构收敛为一行 `link.closest('.toc-frame-scroll, .toc--sticky')`——两侧不再需要区分选择器分支；
+  5. 两容器仍保留差异的部分只有**定位/尺寸/边距**与**变量赋值**（`--toc-edge`、`--toc-frame-surface`）。**通则**：同一布局范式出现在两处以上时，先抽通用类收敛规则，再按「差异 = 变量赋值 + 定位」分配特例，避免双份选择器各自漂移。
+
+### 7.22 通用共享类的 display 不得反噬状态规则：特异性分区、媒体块内各自接管（xhs 目录栏 2026-12-04）
+- **事故**：同构收敛时给双侧共用容器挂 `toc-frame` 通用类并加了 `.toc-frame{display:flex}`。此规则（0-1-0）在文件内**晚于**桌面端隐藏抽屉的 `.xhs-sidenav-page{display:none}`（0-1-0）——CSS 同特异性按出现顺序取末者，桌面端抽屉被强制 `display:flex`，与固定同位的桌面左栏目录**重叠成两份**。
+- **根因分三层**：① 通用类一旦声明 `display`，就成了「全局状态股」，会被套用到它原本不该出现的语境；② 「隐藏（如 display:none）」通常是**先于**通用类定义的旧规则，通用类晚到即反噬；③ 媒体查询**不参与特异性比拼**——媒体块里的 `display:block` 若特异性不占优，压不过通用类的 `display:flex`。
+- **解法（特异性分区 + 状态各自接管，避免依赖源序赛跑）**：
+  1. 桌面隐藏规则提特异：`.xhs-sidenav.xhs-sidenav-page{display:none}`（0-2-0）——直接压过通用 `.toc-frame`（0-1-0），不再赌「我在后面」；
+  2. 窄屏显示规则在媒体块内**补一条同特异（0-2-0）、位置更晚**的 `.xhs-sidenav.xhs-sidenav-page{display:flex}`——否则上一步的 0-2-0 隐藏会连窄屏一起误杀（0-1-0 的 `.xhs-sidenav{display:block}` 打不过 0-2-0）；
+  3. 除非必要，**.toc-frame 这类共享类只声明布局结构**（`flex-direction`/`overflow`/`gap`），把「何时显示」留给各语境自己的类 + 媒体块防区——共享类管结构、状态类管显隐。
+- **校验清单**：给通用类加 `display` 前，先全局搜一遍 `.同类` 现有 `display:none/block/flex` 声明与媒体断点，逐一核对特异性（class 数）与文件先后序；改完构建产物抽查级联行序（隐藏规则 → 媒体接管 → 通用规则，且前者特异性 ≥ 后者）。
+
+### 7.23 共享组件防基类泄漏（面包屑 2026-12-04）：基类组合属性随级联泄漏 → 收敛在共享组件规则
+- **症状（两侧不一致）**：同一面包屑 partial 渲染在桌面左栏与窄屏抽屉两份容器里，抽屉内分隔符 `›` 两侧空隙明显大于左栏——抽屉基类 `.xhs-sidenav a` 的 `display:flex; gap:0.6rem; padding:0.5rem 0.75rem; border-radius` 等组合属性随**级联**进入共享组件 `<a>`；左栏不在抽屉容器里不受影响，两侧间距就此分裂。
+- **修复（收敛在共享组件规则，不在各语境补丁）**：在共享规则 `.xhs-breadcrumb a` 内**一次性归零** `padding:0; gap:0; border-radius:0`（其 `display:block` 已令 `gap` 天然失效，仍显式归零更稳）——一处改、两侧生效。
+- **通则（泄漏归零收敛在共享规则）**：同一组件渲染进多个容器语境时，**容器基类的组合属性（padding/gap/border-radius/background）与状态性外观（`:hover`/`:active`/`:focus` 的背景阴影）都是泄漏源**，造成「容器内 — 容器外」表现分裂。诊断：对比两侧语境渲染差，把差值定位到基类属性集（该例 `.xhs-sidenav a`）；修复必须落在**共享组件规则**（归零或显式给值，悬停取舍见 §7.24），不得在两侧各自写覆盖（漂移源）；与 §7.21「同构收敛」同一思路——差异归集到公共层解决。
+- **顺带约定**：归零注释直接写在对应声明上方，说明「防什么泄漏」，便于后续不再误删。
+- **面包屑 min-width（省略/保底）最终形态见 §7.24**：省略项无下限会被裁成 1 字符、数值标尺感知不了内容文种，最终改「max-content 词宽自为下限」。
+
+### 7.24 面包屑省略项最小宽度收敛 + 悬停态统一（2026-12-04 十一轮收敛）
+
+- **最终形态（当前落盘）**：`.xhs-breadcrumb` 各链项宽度策略收敛为「默认零下限 + 两处 max-content 禁缩 + 压缩单体化」——① 默认 `li/a/span` 全部 `min-width: 0`（按内容自然宽，不撑洞）；② 仅两处禁缩（`flex: 0 0 auto; min-width: max-content`）：首页 `li:first-child`、第二级 `li:first-child + li`（非折叠链中间项与折叠链 `.xhs-breadcrumb-section` 同为链第 2 个 li，两形态一次覆盖，不分支判断），第二级另加 `max-width: 100%` 兜底极长词；③ 压缩全部由唯一可缩项——当前项标题 `.xhs-breadcrumb-current { flex: 1 1 auto; min-width: 0 }` 承担；④ 文种分区只保留给折叠形态当前项 span（`li.xhs-breadcrumb-section + li.xhs-breadcrumb-current span`）：默认 `5ch`、`:lang(zh)/:lang(ja)` `2em`、`:lang(ko)` `1em`。
+- **通则一（max-content 语法边界）**：`min-width/max-width` 用 `max-content` 时只能作**直接关键字值**，绝不能作 `min()/max()/clamp()` 入参（`min()` 只接受数值/长度/百分比）——含关键字的整条声明被浏览器静默丢弃、全部保底失效（曾致「间距正常」只是失效假象）。
+- **通则二（混排场景不设数值保底）**：同一容器可能同时出现多种文种的词时，固定数值标尺感知不了内容文种（中文页拉丁词 `Coding` 被 `2em` 截成两字母、英文短词 `Posts` 被 `5ch` 撑出词后空洞）——改用 `min-width: max-content` 让**内容宽度自为下限**（短词无洞、长词不截、无限长词靠 `max-width: 100%` 兜底回省略态），前提是做成**不可压缩项**（`flex: 0 0 auto`）并把可压缩性**单体化给唯一容积项**。
+- **通则三（ch 全角陷阱）**：`1ch` = 当前字体数字「0」的字形宽——CJK 中 `1ch = 1em`（全角），西文约 `0.5em`；涉 CJK 的 ch 宽度要折算成 `em`，且同一规则段内**所有** ch 尺寸（含 `li` 粗底线等隐藏项）要逐条审查。
+- **通则四（保底 ≤ 最短词）**：非用数值保底不可时（如折叠当前项），取值必须 **≤ 全语言 i18n 最短词宽**（枚举 `HugMedia/i18n/*.toml`，本项目最短为韩语「글」=1em），否则「min-width − 词宽 = 尾洞」、随词长变化造成同容器内间距时大时小——排查先分清「元素间距离（margin/gap，单源统一）」与「盒体响应（min-width 收缩，逐项各异）」两类来源。
+- **悬停态统一（状态泄漏，体验优先）**：抽屉基类 `.xhs-sidenav a:hover` 的 `background: var(--brand-soft)` 随级联进入共享面包屑 `a`、左栏没有——统一取向**不做归零**（两侧都无反馈不佳），改在共享规则 `.xhs-breadcrumb a:hover` 内**显式声明同款高亮**（同特异性、位置更晚即覆盖两侧，一致且有反馈）。基类泄漏不止静态盒属性，状态性外观（`:hover`/`:active`/`:focus` 背景阴影）同样泄漏，见 §7.23。
+- **已弃用（勿回退）**：① 全项统一数值下限 + 枚举最短词降封顶（2.2em→1.8em→1em 逐轮打地鼠，文种感知失效）；② `min(保底, max-content)` 数学折中（`max-content` 不能作 `min()` 入参，非法语法整条丢弃）；③ `:lang` 分区给链上所有 `li/a` 设数值保底（混排词宽不可预测，仍会截短/撑洞）。

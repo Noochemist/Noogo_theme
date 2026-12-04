@@ -381,9 +381,12 @@ body.style-xhs {
    文章页时主导航隐藏（body.is-page，由服务端直出 + JS 换页同步，§7.8 常驻模式）；
    列表页由 body.is-list（或无 is-page）显示，两条规则特异性均高于折叠断点与抽屉块。 */
 body.is-page #xhs-sidenav-main { display: none; }
-/* 文章页收纳抽屉（目录+标签）：桌面由正文左侧栏承担，抽屉始终隐藏；
-   ≤768px 时随下方 .xhs-sidenav 抽屉规则一并显示（该媒体块在其后，优先覆盖） */
-.xhs-sidenav-page { display: none; }
+/* 文章页收纳抽屉（目录+标签）：桌面由正文左侧栏承担，抽屉始终隐藏。
+   特异性升为 .xhs-sidenav.xhs-sidenav-page（0-2-0）：通用 .toc-frame 的
+   display:flex 与其同特异 0-1-0 但晚到（.toc-frame 定义在下方），会把抽屉
+   在桌面端强制显示并与左侧栏 .xhs-toc 重叠；0-2-0 在桌面端稳定取胜。
+   ≤768px 时由下方媒体块内同特异、位置更晚的 .xhs-sidenav-page{display:flex} 接管显示 */
+.xhs-sidenav.xhs-sidenav-page { display: none; }
 .xhs-menu-btn {
   display: none;
   align-items: center;
@@ -471,8 +474,14 @@ body.is-page #xhs-sidenav-main { display: none; }
     pointer-events: auto;
   }
 
-  /* 左栏由固定侧栏转为左侧滑出抽屉（覆盖上方 768 断点的 display:none） */
+  /* 左栏由固定侧栏转为左侧滑出抽屉（覆盖上方 768 断点的 display:none）。
+     --toc-edge：抽屉左右各有 space-4 内边距——目录项 li 左缘整体内移 16px，
+     折叠箭头若要覆盖「左方到抽屉左缘（页面左边缘）」的空白，需由 toc.css 的
+     箭头按钮公式额外左移/加宽这一份；随本内边距一并声明，保持同一事实来源 */
   .xhs-sidenav {
+    --toc-edge: var(--space-4);
+    /* 抽屉浮层底色：目录标题 sticky 钉顶时以浮层色铺底（桌面默认画布色，见 .toc-frame-scroll） */
+    --toc-frame-surface: var(--color-surface);
     display: block;
     position: fixed;
     top: 0;
@@ -491,6 +500,13 @@ body.is-page #xhs-sidenav-main { display: none; }
       transform 0.4s var(--ease, ease),
       opacity 0.4s var(--ease, ease);
     scrollbar-width: thin;
+  }
+  /* 文章页抽屉不沿用上方 display:block：同构框体需 flex 列布局
+     （面包屑钉头 + .toc-frame-scroll 滚动区独占余高）。
+     与桌面隐藏规则 .xhs-sidenav.xhs-sidenav-page{display:none} 同特异(0-2-0)、
+     位置更晚——窄屏时此条取胜、抽屉恢复显示（关态仍靠 translateX 离屏） */
+  .xhs-sidenav.xhs-sidenav-page {
+    display: flex;
   }
   body.nav-drawer-open .xhs-sidenav {
     transform: translateX(0);
@@ -618,6 +634,9 @@ body.is-page #xhs-sidenav-main { display: none; }
     'toc comments';
   gap: 2rem;
   align-items: start;
+  /* 整体上移 1rem：收窄面包屑/正文标题与顶栏之间的空带（main 顶部内边距 2rem → 1rem）；
+     同时使左栏静态位 = sticky 钉位（navbar + 1rem），左栏自此不再随滚动发生垂直位移 */
+  margin-top: calc(-1 * var(--space-4));
 }
 /* 无左栏目录（文章无标题/功能关闭）时自动塌陷左列，避免留空轨道 */
 .xhs-article:not(:has(.xhs-toc)) {
@@ -626,15 +645,57 @@ body.is-page #xhs-sidenav-main { display: none; }
     'content'
     'comments';
 }
-/* 左侧悬浮栏（目录+文章标签）：滚动时随视口固定；内容过长时内部滚动 */
+/* 目录框体通用躯干（桌面左栏 .xhs-toc 与窄屏抽屉 .xhs-sidenav-page 共用同一 partial，
+   一并挂 toc-frame/toc-frame-scroll 即同构）：面包屑为钉头（flex 不缩放）、
+   .toc-frame-scroll 为唯一滚动区（目录 + 标签一体随滚动），容器自身不参与滚动 */
+.toc-frame {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+/* 唯一滚动区（两侧同构）：折叠箭头左方热区按 --toc-edge 向左越界的留白
+   必须落进本容器 padding 盒才可悬停/点击（负 margin 让位 + 等量 padding 回补，§7.21） */
+.toc-frame-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin-left: calc(-1 * var(--toc-edge));
+  padding-left: var(--toc-edge);
+}
+/* 左侧悬浮栏（目录+文章标签）：滚动时随视口固定；内容过长时内部滚动。
+   底部让位固定版权页脚（--footer-h=3.75rem + 间距），否则目录栏下半部
+   会被 position:fixed 的页脚物理遮挡、高亮项滚到那里看不见 */
+/* 折叠箭头热区向左延伸至页面左缘（视口左边界）：
+   箭头左方到页面左边缘的整条留白都纳入按钮热区（悬停变色、点击可触发）。
+   --toc-edge = 栏左缘到页面左缘的距离 = main 的水平居中留白 + main 的左内边距(space-6)；
+   margin-left 负向让位、等量 padding-left 回补：留白落入本栏滚动视口（裁剪区）内，
+   内容视觉位置不变、内部滚动不受影响；值仅供 toc.css 箭头的热区公式消费。 */
 .xhs-toc {
   grid-area: toc;
   position: sticky;
   top: calc(var(--navbar-height, 3.25rem) + 1rem);
-  max-height: calc(100vh - var(--navbar-height, 3.25rem) - 2rem);
-  overflow-y: auto;
+  max-height: calc(100vh - var(--navbar-height, 3.25rem) - 2rem - var(--footer-h, 0rem) - var(--space-2));
   padding-right: 0.5rem;
+  --toc-edge: calc((100vw - min(100vw, var(--container-max))) / 2 + var(--space-6));
+  margin-left: calc(-1 * var(--toc-edge));
+  padding-left: var(--toc-edge);
 }
+/* 框体内固定头部：面包屑钉顶（弹性不缩放）+ 目录标题随列表滚动时 sticky 钉顶 */
+.toc-frame .xhs-breadcrumb {
+  flex: 0 0 auto;
+}
+/* 目录标题 sticky 钉滚动区顶：底色用两侧容器各自的面色变量（桌面=画布、抽屉=浮层表面），
+   列表项（及标签）滚动而过时不透字 */
+.toc-frame-scroll .toc__title {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--toc-frame-surface, var(--color-canvas));
+  margin-bottom: 0;
+  padding-bottom: var(--space-2);
+}
+/* 文章标签已随列表进入 .toc-frame-scroll 一体滚动——不再单独钉底，不再占头部框体高度 */
 /* 文章页面包屑（左栏/抽屉最顶部，顶栏下方）：首页 > Section > ... > 标题；
    与目录同字号同浅色，当前项用品牌色加粗；对自身长度超限项做省略显示 */
 .xhs-breadcrumb {
@@ -654,6 +715,8 @@ body.is-page #xhs-sidenav-main { display: none; }
   display: flex;
   align-items: center;
   flex: 0 1 auto;
+  /* 项级 min-width 默认归零：仅第二级（li:first-child + li）在 li 层以 max-content 禁缩、完整显示，
+     其余项按内容自然宽；min(下限, max-content) 属非法 min() 入参会被整条丢弃，关键字只能作直接值 */
   min-width: 0;
   overflow: hidden;
   color: var(--color-fg-soft);
@@ -661,10 +724,21 @@ body.is-page #xhs-sidenav-main { display: none; }
 /* 首页禁缩：li 是 ol 的 flex item —— 只禁内层 a 没用，li 被压窄时 overflow:hidden 会把「首页」裁成「首」 */
 .xhs-breadcrumb li:first-child {
   flex: 0 0 auto;
-  min-width: auto;
+  min-width: max-content;
 }
-/* 折叠形态：第二层级后紧跟省略号（省去一个分隔符），整项为点击区 */
-.xhs-breadcrumb-section {
+/* 第二级（一级 Section，即链的第 2 个 li）：非折叠链的中间项与折叠链的 .xhs-breadcrumb-section
+   在 ol 里同为 `li:first-child + li`。强制按内容完整显示（flex 0 0 auto + min-width:max-content）——
+   不再用数值保底：数值标尺感知不了内容文种，中文页里的拉丁词（如 Coding≈3em）会被 2em 底线截成两字母，
+   词宽小于底线的短词（如 Posts≈4.2ch < 5ch）又会撑出词后空洞（十一轮两处实测）；max-content 让词宽
+   做自身下限：短词无洞、长词完整，压缩全部由唯一可缩项——当前项标题承担。
+   li 加 max-width:100% 兜底：极端无限长词时 li 封顶在 ol 宽度、内部 a 回到省略态，防溢出栏宽 */
+.xhs-breadcrumb li:first-child + li {
+  flex: 0 0 auto;
+  min-width: max-content;
+  max-width: 100%;
+}
+/* 折叠形态：第二级 li 内含省略号，与 a 之间留 0.1rem 间距 */
+.xhs-breadcrumb li.xhs-breadcrumb-section {
   gap: 0.1rem;
 }
 .xhs-breadcrumb li + li::before {
@@ -676,16 +750,25 @@ body.is-page #xhs-sidenav-main { display: none; }
 .xhs-breadcrumb a {
   display: block;
   flex: 0 1 auto;
+  /* 文本级 min-width 默认归零、a 一律内容自然宽：第二级改在 li 层禁缩完整显示，a 无需保底；
+     仅折叠形态当前项 span 在段尾文种分区按语种保底 */
   min-width: 0;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  /* 归零抽屉基类 .xhs-sidenav a 泄漏的属性：padding/gap/border-radius，共享规则一次性收敛，左栏/抽屉间距一致 */
+  padding: 0;
+  gap: 0;
+  border-radius: 0;
   color: var(--color-fg-soft);
 }
 .xhs-breadcrumb a:hover {
-  color: var(--color-brand);
+  color: var(--brand);
   text-decoration: none;
+  /* 与抽屉基类 .xhs-sidenav a:hover 同款高亮（brand-soft 背景 + 品牌色）：
+     共享规则内显式声明，左栏/抽屉两侧一致（体验导向：保留高亮而非归零） */
+  background: var(--brand-soft);
 }
 .xhs-breadcrumb .xhs-breadcrumb-current {
   flex: 1 1 auto;
@@ -695,9 +778,29 @@ body.is-page #xhs-sidenav-main { display: none; }
 }
 .xhs-breadcrumb .xhs-breadcrumb-current span {
   display: block;
+  /* 当前项标题同为省略载体：默认 min-width 归零；折叠形态（紧邻 section 的 current）才按语种保底，见段尾组 */
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* 文种分区（页面 <html lang> 驱动；:lang() 主标签匹配子标签 zh-hans→zh；vi/en/posts 等拉丁走默认口径）。
+   十一轮收敛：第二级已在 li 层以 max-content 禁缩、按内容完整显示，不再需要数值保底（数值标尺感知不了
+   内容文种——中文页里的拉丁词 Coding 会被 2em 截成两字母，词宽小于底线的 Posts 又会撑出词后空洞）。
+   本分区唯一对象 = 折叠形态的当前项标题 span（li.xhs-breadcrumb-section 的相邻 li）：整条面包屑里只有
+   当前项承担压缩，按语种保住可读底线（拉丁 5ch / 中文·日文 2em / 韩语 1em=「글」词宽）；第二级不再参与
+   压缩后，两侧不再有「撑洞/截短」交替回归。
+   min(值, max-content) 属非法 min() 入参（max-content 是关键字不是长度）整条被丢弃——关键字只能作
+   min-width/max-width 的直接值，绝不作 min()/max()/clamp() 入参（§7.24 通则） */
+li.xhs-breadcrumb-section + li.xhs-breadcrumb-current span {
+  min-width: 5ch;
+}
+:lang(zh) li.xhs-breadcrumb-section + li.xhs-breadcrumb-current span,
+:lang(ja) li.xhs-breadcrumb-section + li.xhs-breadcrumb-current span {
+  min-width: 2em;
+}
+:lang(ko) li.xhs-breadcrumb-section + li.xhs-breadcrumb-current span {
+  min-width: 1em;
 }
 .xhs-breadcrumb .xhs-breadcrumb-ellipsis {
   flex: 0 0 auto;

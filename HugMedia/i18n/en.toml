@@ -36,6 +36,10 @@
   other = "Toggle grid/list view"
 [toc]
   other = "Table of contents"
+[tocExpandAll]
+  other = "Expand all subsections"
+[tocCollapseAll]
+  other = "Collapse all subsections"
 [minutes]
   other = "min"
 [readingTime]

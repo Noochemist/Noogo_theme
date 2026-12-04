@@ -32,6 +32,17 @@ const swup = new Swup({
 
 // 内容替换完成后广播主题级事件，供后续 Phase 的 features 重挂载（如 TOC、代码复制）
 swup.hooks.on('content:replace', () => {
+  // 焦点交接：SPA 只替换容器，header/侧栏等常驻元素上可能残留「引发本次导航」的链接焦点。
+  // 整页刷新后的首次指针点击导航时，浏览器 :focus-visible 首交启发式会误判为键盘焦点，
+  // 给常驻 logo/导航链接套上红色焦点环（accessible.css 全局描边），且换页后不消失。
+  // 若焦点仍在容器外常驻可聚焦元素上则释放回 body（输入控件例外，保留键入焦点）。
+  const active = document.activeElement;
+  if (active && active !== document.body && active !== document.documentElement) {
+    const tag = active.tagName;
+    if ((tag === 'A' || tag === 'BUTTON') && !active.closest('#main-content')) {
+      active.blur();
+    }
+  }
   document.dispatchEvent(new CustomEvent('theme:content-replaced'));
 });
 

@@ -36,6 +36,10 @@
   other = "Chuyển đổi dạng lưới/danh sách"
 [toc]
   other = "Mục lục"
+[tocExpandAll]
+  other = "Mở rộng tất cả mục con"
+[tocCollapseAll]
+  other = "Thu gọn tất cả mục con"
 [minutes]
   other = "phút"
 [readingTime]

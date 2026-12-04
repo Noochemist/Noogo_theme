@@ -36,6 +36,10 @@
   other = "그리드/리스트 보기 전환"
 [toc]
   other = "목차"
+[tocExpandAll]
+  other = "모든 하위 제목 펼치기"
+[tocCollapseAll]
+  other = "모든 하위 제목 접기"
 [minutes]
   other = "분"
 [readingTime]

@@ -150,6 +150,16 @@ visit:start → createHistoryRecord（history.pushState 已写入新 URL 与 que
 - **根因双层**：① Hugo 为 `## 1. Why...` 生成 `<h2 id="1-...">`（数字开头）；② toc.js 用 `querySelector('#1-…')` 校验——**`#1-...` 不是合法 CSS 选择器**，首例即抛 DOMException；而 `rewire()` 的串行 await **无 try/catch**，toc 排在 comments/search 之前，一崩整链中断。
 - **修复范式**：凡 id 来自第三方/用户内容，**禁止拼接进 `querySelector/$`**——要么 `getElementById`，要么 `CSS.escape(id)` 后再拼选择器。features 链上「耗一次渲染的模块（toc）可直接影响后续评论/搜索」——关键链路节点需保证不抛。
 
+### 3.10 换页后红框套住 header 链接（焦点残留 + :focus-visible 首交启发式）
+
+- **现象**：从其他页 SPA 切到首页时，偶发左上角「站名 + favicon」被**红色粗框**套住；常出现在**代码更新 + 强制刷新**后的**第一次**切首页，随后再切不再出现。
+- **根因两层**：
+  1. 红框来源 = `features/accessible.css` 全局 `:focus-visible { outline: 2px solid var(--color-accent) }`——样式落在常驻 header 的 `.xhs-logo` 链接上；
+  2. **首次指针交互启发式**：整页加载后第一次点击导航链接时，浏览器输入模态未定，会把该次点击焦点误判为「键盘焦点」，`focus-visible` 匹配从而显示焦点环；此后鼠标交互历史确立不再误判——这正好解释「首切必现、再切不现」；
+  3. 因 swup 只替换 `#main-content`，header 常驻且**残留导航链接焦点**，红环换页后不消失。
+- **修复（swup-loader.js content:replace 钩子内做焦点交接）**：换页后若 `document.activeElement` 是容器外常驻的可聚焦元素（`A`/`BUTTON` 且不 `closest('#main-content')`）则 `blur()` 释放回 body；输入控件（搜索框等）保留键入焦点。焦点（含键盘后手）交还 body 符合 SPA 常规焦点语义，不破坏可访问性。
+- **判别要点**：`.xhs-logo` 自身无 focus/border 样式，凡「红框 + 仅首次出现」类现象先查全局 `:focus-visible` 是否被「残留焦点」触发，再查代码是否主动释放焦点。
+
 ### 3.9 汉堡抽屉复用与多页同 id 互斥
 
 - 契约：`[data-nav-drawer-toggle]` → `aria-controls`（目标 id）→ `body.nav-drawer-open` → `.xhs-sidenav`；新抽屉复用即联动，JS 零新增。

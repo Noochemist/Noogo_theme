@@ -321,6 +321,37 @@ exampleSite/                     # 独立演示站（theme=HugMedia，5 语内�
 ## 二十二、2026-12-04 迭代：文章页面包屑导航（仅文章页、左栏顶部）
 - **需求**：仅在文章页左侧目录栏最上部（顶栏下方）添加面包屑 `首页 > 一级 Section > …中间层级… > 标题`；一级 Section 为 Content 根目录内容目录（文章/编程/合集），中间层级（如成语合集）可缺省；空间不足时中间层级优先省略。
 - **方案**：`_partials/page/breadcrumb-chain.html`（partial 自递归沿 `.Parent` 收集祖先链，v0.168 支持 partial `return`）+ `_partials/page/breadcrumb.html`（渲染与截断，省略号为 `…`）；**插入 `page-sidebar-xhs.html` 最顶部**——桌面 `.xhs-toc` 与窄屏汉堡抽屉 `#xhs-sidenav-page` 共用该 partial，一处改动双形态生效；面包屑 partial 仅被文章页布局 `page-xhs.html` 调用，无其他页面输出路径。
-- **省位与样式（2026-12-04 迭代修订）**：无中间层级（链 ≤3）时完整显示；存在中间层级（≥4 节点）即折叠为 `首页 › Section… › 标题`——省略号并入 section 项内（无独立分隔符，省一个 `›` 宽）；首页**禁缩 `li`**（`flex:0 0 auto` + `min-width:auto`；禁内层 `a` 无效——li 才是 ol 的 flex item，被压窄后 `overflow:hidden` 裁剪成「首」）；分隔符改 `--color-muted` 提升可见度；长标题每项 `a`/`<span>` 独立 `min-width:0` + `text-overflow:ellipsis` 逐项省略（裸文本放 flex li 不参与省略、越界压住相邻分隔符，即「分隔符与文字重叠」根因），完整文本走 `title` 悬浮。
+- **省位与样式（2026-12-04 迭代修订）**：无中间层级（链 ≤3）时完整显示；存在中间层级（≥4 节点）即折叠为 `首页 › Section… › 标题`——省略号并入 section 项内（无独立分隔符，省一个 `›` 宽）；首页**禁缩 `li`**（`flex:0 0 auto` + `min-width:max-content`；禁内层 `a` 无效——li 才是 ol 的 flex item，被压窄后 `overflow:hidden` 裁剪成「首」）；分隔符改 `--color-muted` 提升可见度；长标题每项 `a`/`<span>` 独立 `min-width:0` + `text-overflow:ellipsis` 逐项省略（裸文本放 flex li 不参与省略、越界压住相邻分隔符，即「分隔符与文字重叠」根因），完整文本走 `title` 悬浮。
 - **产物验证（exampleSite 构建实证）**：`collects/idioms/idiom-01-hua-she-tian-zu` 折叠链渲染为 `首页 › 内容合集… › 画蛇添足`（省略号并入 section 项、无独立分隔符，桌面左栏与窄屏抽屉两处均输出，`title` 均带全称）；`posts/code-optimization` 无中间层为 `首页 › 文章 › 代码优化示范与阅读计时` 完整显示；首页/Section/分类/标签/about 构建产物均无 `xhs-breadcrumb`；样式已入 `css/styles/xhs.css`（分隔符 `--color-muted`、`li:first-child` 禁缩、`a`/`span` 逐项省略规则落盘）。
 - **附注**：折叠分支已由 4 层 idiom/figure 页实证（不再仅逻辑覆盖）；更深场景（5+ 层全带 `_index.md`）行为一致——中间全部折叠。
+
+## 二十三、2026-12-04 迭代：目录栏固定头部框体（面包屑/标题/全部折叠钉顶）+ 顶带收窄
+- **需求**：① 目录随读滚动时面包屑被滚出栏顶、像被顶栏下方「一整行不可见遮挡带」盖住；② 点「全部折叠」时面包屑跳跃式重现——用户选定**方案3**：面包屑 + 目录标题 + 全部折叠按钮做成固定头部框体，下方目录单独滚动；③ 面包屑上移、收窄与顶栏间距。
+- **根因（双症状同源）**：`.xhs-toc` 是唯一滚动容器，阅读跟随滚动把整栏内容（含头条）滚出栏顶；折叠使内容高度骤减触发 scrollTop 钳制、头条跳回。「不可见遮挡带」非 DOM 元素 = 顶栏毛玻璃下沿渐变带 + `main` 顶部 2rem 内边距空带。
+- **方案③实现（纯 CSS，无模板变更）**：`.xhs-toc` → flex column + `overflow:hidden`；`.toc` 独立 `overflow-y:auto` 成为唯一滚动区（`min-height:0` 前提）；`.toc__title` sticky 钉列表顶（背景铺底 + margin→padding 盖间隙）；面包屑与标签 flex 钉头不缩放；`.xhs-article` 上收 1rem（`margin-top:-space-4`）使栏体静态位 = sticky 钉位，自此零位移。
+- **JS 伴随修改**：`features/toc.js` `revealInContainer` 滚动目标改为「桌面滚 `.toc` 列表区、抽屉/`.toc--sticky` 滚各自容器」；双 TOC 遍历（桌面左栏 + 窄屏抽屉）行为不变。
+- **改动文件**：`assets/css/styles/xhs.css`（`.xhs-article`/`.xhs-toc` + 新增 4 条头部框体规则）、`assets/js/features/toc.js`（滚动目标选择）。
+- **验证**：`exampleSite` 下 `hugo --gc` 构建通过（exit 0）、IDE 诊断零报错；滚动/折叠时头部框体纹丝不动的行为验证留待用户实测。
+- **派生回归与修复（同日实测反馈）**：方案③把滚动容器下沉后，折叠箭头「左方热区」失效。根因：热区按钮按 `--toc-edge` 向左越界进容器左内边距，「负 margin + 等量 padding 回补」原本布在旧滚动容器 `.xhs-toc` 上；滚动器换为 `div.toc` 后裁剪边界左移，越界段被 `div.toc` 内容盒裁掉。修复：同款手法下放到 `.xhs-toc .toc`（`margin-left:-edge + padding-left:edge`），`.`xhs-toc` 自身保留原手法吸收左移。经验已沉淀至编码规范 §7.21（通则：越界量必须落进最近可裁剪祖先的 padding 盒，滚动器下沉须同步下移该手法）。
+
+## 二十四、2026-12-04 迭代（收尾）：目录栏与窄屏抽屉同构收敛为通用框体（标签回归滚动区 + 双侧代码复用）
+- **需求（三合一）**：① 方案③把文章标签 `flex:0 0 auto` 钉在栏底、与固定头部**双重挤压**目录可用高度——要求标签回归、仍附属列表末尾一体滚动；② 窄屏汉堡抽屉同样要求「顶部面包屑 + 目录标题做成 fixed header frame、仅列表独立滚动」；③ 左栏目录与抽屉目录**功能一致**，要求代码复用——一处改动双形态生效，消除两份独立维护逻辑。
+- **方案（同构框体范式通用化）**：
+  - **模板**：两处 `<aside>`（桌面 `.xhs-toc`、抽屉 `.xhs-sidenav.xhs-sidenav-page`）**追加同一通用类 `toc-frame`**（仅 [`page-xhs.html`](file:///Users/schore/zscodes/drhugo_theme/HugMedia/layouts/_partials/page/page-xhs.html) 两行）；两侧本共用同一 partial，只需在 [`page-sidebar-xhs.html`](file:///Users/schore/zscodes/drhugo_theme/HugMedia/layouts/_partials/page/page-sidebar-xhs.html) 面包屑之后新增一层 `<div class="toc-frame-scroll">` 包裹目录+标签——**标签天然回归列表末尾**、不再独立钉底；
+  - **CSS**：固定头部规则从 `.xhs-toc` 专属选择器抽离为通用 `.toc-frame`/`.toc-frame-scroll`（`xhs.css`）：`.toc-frame` = flex column + overflow:hidden（容器不滚动）；`.toc-frame-scroll` = 唯一滚动区（flex:1 + min-height:0 + overflow-y:auto + 「负 margin + padding 回补」热区手法**下沉到此处**）；`.toc-frame .xhs-breadcrumb { flex:0 0 auto }` 钉头；`.toc-frame-scroll .toc__title` sticky 钉顶、底色改 `var(--toc-frame-surface, var(--color-canvas))`——桌面默认画布色、抽屉由媒体查询内 `.xhs-sidenav` 追加 `--toc-frame-surface: var(--color-surface)` 以浮层色铺底；**删除** `.xhs-toc .xhs-page-tags` 钉底规则与旧 `.xhs-toc .toc` 滚动规则；
+  - **JS**：`features/toc.js` `revealInContainer` 滚动目标三选一（桌面/抽屉/`--sticky`）收敛为一行 `link.closest('.toc-frame-scroll, .toc--sticky')`——两侧同构后无需再分辨。
+- **产物验证（exampleSite 构建实证）**：`hugo --gc` 构建通过（exit 0，646 页）；产物 HTML 桌面左栏直出 `<aside class="xhs-toc toc-frame">`、抽屉直出 `xhs-sidenav xhs-sidenav-page toc-frame`，同一文章页内 `.toc-frame-scroll` 两处（712/1886 行）各包裹 `.toc__title`（sticky 钉区顶）与 `.xhs-page-tags`（标签落滚动区末尾、818/1992 行）；CSS 产物 `.toc-frame-scroll`/`--toc-frame-surface` 规则落盘。抽屉滚动形态（drawer 内列表独立滚动 + 面包屑钉头）行为验证留待用户实测。
+- **维护收益**：此后目录样式/交互只改 `toc-frame` 通用类一处，桌面与抽屉同源生效；专用差异仅剩定位/宽度/边距与 `--toc-edge`/`--toc-frame-surface` 两个变量赋值。
+
+## 二十五、2026-12-04 迭代（回归修复）：通用 `toc-frame{display:flex}` 泄漏致桌面端抽屉目录与左栏重叠
+- **用户实测反馈**：本迭代发布后「左侧目录栏产生两份目录叠在一起、页面错乱」。
+- **根因（同特异级联晚到者胜）**：桌面端隐藏页面抽屉的 `.xhs-sidenav-page{display:none}`（0-1-0）定义在 380 行；上一轮通用化新增的 `.toc-frame{display:flex}` 同特异 0-1-0 却落在 641 行（晚于）——CSS 同特异性按出现顺序取末者，`display:flex` 在桌面端压过 `display:none`，把本应隐藏的页面抽屉 `<aside.xhs-sidenav.xhs-sidenav-page.toc-frame>` 强制显示；而 `.xhs-sidenav` 基类自带 `position:fixed`+`width:12rem`+左缘定位（简化前主导航用），与桌面左栏 `.xhs-toc`（同左缘、`--toc-edge` 同源）重叠于同一落点 →「两份目录叠在一起」。窄屏本无碍（媒体块本就使其显示），破损仅在桌面端。
+- **修复（特异性分级，不依赖源序）**：桌面隐藏规则升级为 `.xhs-sidenav.xhs-sidenav-page{display:none}`（0-2-0）——特异性直接压过 `.toc-frame` 的 0-1-0，不再与「晚到」赛跑；同时窄屏媒体块内补同特异 0-2-0、位置更晚的 `.xhs-sidenav.xhs-sidenav-page{display:flex}`（抽屉需 flex 列同构框体）——≤768px 时它盖过同特异早到的隐藏规则、抽屉照常离屏待滑入。**要点**：不能把隐藏规则统一提成 0-2-0 而忘了媒体块内接管（否则窄屏抽屉永不显示）；媒体查询不参与特异性比拼，对抗「通用类晚到」只能靠特异性升级 + 各自状态分区接管。
+- **产物验证（exampleSite 构建实证）**：`hugo --gc` 构建通过；产物 `xhs.css` 级联序 = 380 隐藏(0-2-0) → 491 媒体块接管(0-2-0) → 641 通用 `.toc-frame{display:flex}`(0-1-0)；桌面端仅 380 生效（抽屉 display:none）、窄屏 491 取胜。行为验证留待用户实测。
+- **教训沉淀**：编码规范新增 §7.22（通用共享类与状态规则的特异性分区通则）。
+
+## 二十六、2026-12-04 迭代（面包屑省略项最小宽度 · 六~十一轮合并收口）：混排保底两难的最终解法
+- **主线（六~十一轮）**：面包屑各链项最小宽度在「折叠截短（英 1 字母）」与「词后尾洞（箭头间距失衡）」间反复打地鼠——六轮发现韩语 i18n 最短词「글」=1em 让 em 封顶失效；七轮改 `:lang()` 分区；八轮补 `li` 层下限；九轮提出「min-width 裹 max-content」恒式；十轮实测该式**非法**——`max-content` 是关键字，作 `min()` 入参整条声明被浏览器丢弃，所有保底静默失效（「间距正常」只是失效假象）；十一轮确认死结在「固定数值标尺感知不了内容文种」（中文页拉丁词 Coding 被 2em 截成两字母、英文短词 Posts 被 5ch 撑出词后空洞）。
+- **最终形态（落盘）**：默认 `li/a/span` 全 `min-width: 0`；仅两处禁缩（`flex:0 0 auto; min-width:max-content`）——首页 `li:first-child`、第二级统一锚点 `li:first-child + li`（折叠/非折叠均为链第 2 个 li，加 `max-width:100%` 兜底）；压缩单体化给当前项标题（`flex:1 1 auto; min-width:0`）；文种分区仅保留折叠当前项 span（`li.xhs-breadcrumb-section + li.xhs-breadcrumb-current span`：5ch / zh·ja 2em / ko 1em）。
+- **产物验证**：源文件逐条核对无含关键字 `min()` 声明、`max-content` 均作直接值；用户实测正常（中文 Coding 页加英文 Posts 页、韩语页）。
+- **经验沉淀**：编码规范 §7.24 已合并重写为「十一轮收敛」单节四通则（max-content 只能作直接值、混排不设数值保底、ch 全角陷阱、保底 ≤ 最短词）+ 悬停态显式给值。九轮 `min(保底, max-content)` 为错误结论已剔除，勿复用。
