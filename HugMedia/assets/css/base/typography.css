@@ -121,3 +121,17 @@ th, td {
   text-align: left;
 }
 th { font-family: var(--font-title); font-weight: var(--weight-medium); }
+
+/* 表格横向滚动容器（由 _markup/render-table.html 包裹）：
+   过宽表格不截断，手指/Shift+滚轮横向滑动；触控惯性滚动（iOS） */
+.table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-inline: contain;
+  margin: var(--space-6) 0;
+}
+.table-scroll table {
+  margin: 0;
+  min-width: 100%;
+}
