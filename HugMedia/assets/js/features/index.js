@@ -26,6 +26,8 @@ async function loadModule(name) {
       return import('./infinite.js');
     case 'topbar':
       return import('./topbar.js');
+    case 'prevnext':
+      return import('./prevnext.js');
     default:
       return null;
   }
@@ -37,6 +39,7 @@ async function loadModule(name) {
 const MODULE_KEYS = [
   'darkmode', 'toc', 'codecopy', 'smoothscroll',
   'i18n', 'search', 'viewtoggle', 'infinitescroll', 'share', 'comments',
+  'prevnext',
 ];
 const enabled = () => {
   const raw = (document.documentElement.dataset.features || '')
@@ -94,6 +97,11 @@ async function initOnce() {
     const mod = await loadModule('share');
     mod.init();
     window.__HUGO_THEME__.share = mod;
+  }
+  if (list.includes('prevnext')) {
+    const mod = await loadModule('prevnext');
+    mod.init();
+    window.__HUGO_THEME__.prevnext = mod;
   }
   // 顶栏交互（汉堡抽屉 / 搜索折叠）：导航固有行为，不随 features 开关控制
   const topbar = await loadModule('topbar');

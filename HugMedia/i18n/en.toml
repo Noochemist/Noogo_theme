@@ -92,3 +92,9 @@
   other = "Mastodon"
 [shareCopied]
   other = "Link copied"
+[prevNext]
+  other = "Previous / Next"
+[prevPost]
+  other = "Previous"
+[nextPost]
+  other = "Next"

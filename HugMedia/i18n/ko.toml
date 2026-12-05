@@ -92,3 +92,9 @@
   other = "Mastodon"
 [shareCopied]
   other = "링크가 복사되었습니다"
+[prevNext]
+  other = "이전 글 / 다음 글"
+[prevPost]
+  other = "이전 글"
+[nextPost]
+  other = "다음 글"
