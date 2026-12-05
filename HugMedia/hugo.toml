@@ -181,6 +181,7 @@ theme = "."
     viewToggle    = true     # 网格/列表视图切换（顶栏按钮，localStorage 持久化）
     share         = true     # 文章页顶栏分享按钮（替代视图切换按钮）
     infiniteScroll = true    # 列表页滑动加载分页（服务端分页 + 前端追加卡片）
+    prevNext      = true     # 文章页上下篇导航（宽屏固定角标；窄屏中央边缘半透明箭头 + 点正文切换 UI 显隐）
     printFriendly = true     # 打印友好样式
     accessible    = true     # 无障碍增强 (ARIA / focus)
     analytics     = false    # 分析统计占位

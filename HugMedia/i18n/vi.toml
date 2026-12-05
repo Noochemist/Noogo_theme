@@ -92,3 +92,9 @@
   other = "Mastodon"
 [shareCopied]
   other = "Đã sao chép liên kết"
+[prevNext]
+  other = "Bài trước / Bài sau"
+[prevPost]
+  other = "Bài trước"
+[nextPost]
+  other = "Bài sau"

@@ -314,3 +314,16 @@ layouts/
 - **通则四（保底 ≤ 最短词）**：非用数值保底不可时（如折叠当前项），取值必须 **≤ 全语言 i18n 最短词宽**（枚举 `HugMedia/i18n/*.toml`，本项目最短为韩语「글」=1em），否则「min-width − 词宽 = 尾洞」、随词长变化造成同容器内间距时大时小——排查先分清「元素间距离（margin/gap，单源统一）」与「盒体响应（min-width 收缩，逐项各异）」两类来源。
 - **悬停态统一（状态泄漏，体验优先）**：抽屉基类 `.xhs-sidenav a:hover` 的 `background: var(--brand-soft)` 随级联进入共享面包屑 `a`、左栏没有——统一取向**不做归零**（两侧都无反馈不佳），改在共享规则 `.xhs-breadcrumb a:hover` 内**显式声明同款高亮**（同特异性、位置更晚即覆盖两侧，一致且有反馈）。基类泄漏不止静态盒属性，状态性外观（`:hover`/`:active`/`:focus` 背景阴影）同样泄漏，见 §7.23。
 - **已弃用（勿回退）**：① 全项统一数值下限 + 枚举最短词降封顶（2.2em→1.8em→1em 逐轮打地鼠，文种感知失效）；② `min(保底, max-content)` 数学折中（`max-content` 不能作 `min()` 入参，非法语法整条丢弃）；③ `:lang` 分区给链上所有 `li/a` 设数值保底（混排词宽不可预测，仍会截短/撑洞）。
+
+### 7.25 文章页上下篇导航模块（prevnext · 2026-12-05）：双态布局 + 中央点击切换显隐
+
+- **通用契约（固化到 swup.knowhow/Swup 常驻体系）**：新功能只要依赖「容器内 DOM 重建」就照常——本模块的固定定位箭头渲染在 `#main-content`（swup 容器）内，天然随换页重建；而交互逻辑（document 级 click 委托 + `body.chrome-hidden` 类驱动的 CSS 过渡）**不依赖容器内 DOM 存活**，属常驻模块，**只挂 `features/index.js` 的 `initOnce`、不进 `rewire`**（与侧栏/顶栏同一原则，见 §7.17）。
+- **顺序语义（中文博客惯例）**：Hugo section 默认按日期**新→旧**排序（最新在前）；文首「上一篇」= **更早发布**（`.NextInSection`）、「下一篇」= **更晚发布**（`.PrevInSection`），左箭头归上一篇、右箭头归下一篇。勿被英文主题的 Newer/Older 标签带偏。
+- **z-index 分配**：导航箭头取 **35**——高于页脚(30)/正文分层，低于顶栏(50)、抽屉遮罩(55)/抽屉(60)，底部偏移 `calc(var(--footer-h) + 1rem)` 让开固定页脚。
+- **`body.chrome-hidden` 类契约（命名区别于 nav-drawer-open/search-open）**：`body.chrome-hidden` 表示「正文沉浸/无半点 UI」态——窄屏 `@media (max-width:768px)` 内三大件随类显隐：箭头 `opacity:0 + pointer-events:none`（防挡住中央区域再点击）、`header[data-floating-nav]`/`footer` 以 `transform: translateY(±100%)` 滑出视口（fixed 定位下 transform 可动画且不触发布局重排）。
+- **点击域纪律（防误触微粒）**：命中 `a/button/[role=button]/input/select/textarea/label/header/footer/.page-prevnext__link/.xhs-sidenav` 不切换；`body.nav-drawer-open`/`body.search-open` 时交给抽屉/搜索自己的关闭逻辑；拖选文本中（`getSelection()` 非空）不切换——「点击正中区域」以元素命中判断而非坐标判断，天然覆盖「点箭头又收掉导航」的边界。
+- **宽屏不做任何事**：宽屏箭头就是普通固定链接（position:fixed、z-index:35），不做显隐切换；`window.matchMedia('(max-width:768px)').matches` 守卫只在窄屏进逻辑。
+- **i18n**：键 `prevNext / prevPost / nextPost`（上一篇/下一篇）五语齐备，末尾 fallback 中文默认值；`aria-label` 给「上一篇：标题」便于读屏。
+- **宽屏定位以正文列而非视口为基准（同日修正）**：`position:fixed` 以视口为参照，页面居中布局下会跑到目录栏左端；对齐「正文内容列」须让间距可覆写——功能层用 `left: var(--page-prevnext-prev-left, 1.5rem)` / `right: var(--page-prevnext-next-right, 1.5rem)` 承载默认视口偏移；风格层用相邻兄弟选择器 `.xhs-article:has(.xhs-toc) + .page-prevnext .page-prevnext__prev`（无目录列则 `:not(:has(...))` + 同一条）覆写为「居中留白 `(100vw - min(100vw, --container-max))/2` + main 内距 `--space-6` + 左列 13rem + 列距 2rem（左）」/「仅居中留白 + 内距（右）」。窄屏 media 块内直接写 `left:0.5rem`（同特异性后出现覆盖 var() 引用，CSS 变量不影响窄屏钉位）。**通用经验：fixed 元素对齐居中列时，把「默认距视口」与「风格层覆写距正文」分离成变量，避免把风格布局常量写进功能层。**
+- **窄屏点击切换限定文章页（同日修正）**：document 级委托对首页/Section 同样生效会制造死态（顶栏/页脚已隐藏、屏幕全是卡片无空白可点恢复）；以「本模块 DOM 是否在场」做守卫（`document.querySelector('.page-prevnext')` 存在才切换）即可，不必依赖 `body.is-page`（后者由 topbar 同步，模块间零耦合更稳）。**通用经验：document 级委托的「页面级」行为，用行为所属 DOM 会否在场作为隐式开关，最贴近模块自治边界。**
+- **半透明统一为通用态（同日微调）**：宽窄两态胶囊/圆钮均半透明 `opacity: 0.55`，`hover` 恢复 `opacity: 1` 保证可读性；半透明声明放通用 `.page-prevnext__link`（单点来源），窄屏 media 块内不再重复，`body.chrome-hidden` 的 `opacity: 0` 随 specificity（含 body 前缀）天然压过通用值。

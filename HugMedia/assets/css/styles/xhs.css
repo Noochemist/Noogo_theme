@@ -645,6 +645,21 @@ body.is-page #xhs-sidenav-main { display: none; }
     'content'
     'comments';
 }
+/* 宽屏上下篇导航对齐正文内容列（而非视口边缘，避免跑到目录栏左端）：
+   左缘 = main 居中留白 + 内距(--space-6) + 目录列 13rem + 列间距 2rem；
+   右缘 = main 居中留白 + 内距(--space-6)。无目录栏时正文单列、左缘直达 main 内容左缘。 */
+.style-xhs .xhs-article:has(.xhs-toc) + .page-prevnext .page-prevnext__prev {
+  --page-prevnext-prev-left: calc((100vw - min(100vw, var(--container-max))) / 2 + var(--space-6) + 15rem);
+}
+.style-xhs .xhs-article:has(.xhs-toc) + .page-prevnext .page-prevnext__next {
+  --page-prevnext-next-right: calc((100vw - min(100vw, var(--container-max))) / 2 + var(--space-6));
+}
+.style-xhs .xhs-article:not(:has(.xhs-toc)) + .page-prevnext .page-prevnext__prev {
+  --page-prevnext-prev-left: calc((100vw - min(100vw, var(--container-max))) / 2 + var(--space-6));
+}
+.style-xhs .xhs-article:not(:has(.xhs-toc)) + .page-prevnext .page-prevnext__next {
+  --page-prevnext-next-right: calc((100vw - min(100vw, var(--container-max))) / 2 + var(--space-6));
+}
 /* 目录框体通用躯干（桌面左栏 .xhs-toc 与窄屏抽屉 .xhs-sidenav-page 共用同一 partial，
    一并挂 toc-frame/toc-frame-scroll 即同构）：面包屑为钉头（flex 不缩放）、
    .toc-frame-scroll 为唯一滚动区（目录 + 标签一体随滚动），容器自身不参与滚动 */

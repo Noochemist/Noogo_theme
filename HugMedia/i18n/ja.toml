@@ -92,3 +92,9 @@
   other = "Mastodon"
 [shareCopied]
   other = "リンクをコピーしました"
+[prevNext]
+  other = "前の記事 / 次の記事"
+[prevPost]
+  other = "前の記事"
+[nextPost]
+  other = "次の記事"

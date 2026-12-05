@@ -92,3 +92,9 @@
   other = "Mastodon"
 [shareCopied]
   other = "链接已复制"
+[prevNext]
+  other = "上一篇 / 下一篇"
+[prevPost]
+  other = "上一篇"
+[nextPost]
+  other = "下一篇"

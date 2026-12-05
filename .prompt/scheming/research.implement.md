@@ -355,3 +355,13 @@ exampleSite/                     # 独立演示站（theme=HugMedia，5 语内�
 - **最终形态（落盘）**：默认 `li/a/span` 全 `min-width: 0`；仅两处禁缩（`flex:0 0 auto; min-width:max-content`）——首页 `li:first-child`、第二级统一锚点 `li:first-child + li`（折叠/非折叠均为链第 2 个 li，加 `max-width:100%` 兜底）；压缩单体化给当前项标题（`flex:1 1 auto; min-width:0`）；文种分区仅保留折叠当前项 span（`li.xhs-breadcrumb-section + li.xhs-breadcrumb-current span`：5ch / zh·ja 2em / ko 1em）。
 - **产物验证**：源文件逐条核对无含关键字 `min()` 声明、`max-content` 均作直接值；用户实测正常（中文 Coding 页加英文 Posts 页、韩语页）。
 - **经验沉淀**：编码规范 §7.24 已合并重写为「十一轮收敛」单节四通则（max-content 只能作直接值、混排不设数值保底、ch 全角陷阱、保底 ≤ 最短词）+ 悬停态显式给值。九轮 `min(保底, max-content)` 为错误结论已剔除，勿复用。
+
+## 二十七、2026-12-05 迭代：文章页上下篇导航（prevNext feature，宽/窄双态）
+- **需求**：（1）宽屏下文章页下方左右各一枚固定（不随页面滚动）的上一篇/下一篇箭头；（2）窄屏下改为屏幕中央左右边缘半透明指示箭头（无文字），点击屏幕中央区域时指示箭头 + 顶部导航 + 底部 Footer 整体隐藏/出现。
+- **形态落地**：新增 Phase 3 功能模块 `prevnext`（开关 `[params.features].prevNext`）：
+  - `_partials/features/prevnext.html`：输出 `<nav class="page-prevnext">`，`.NextInSection/.PrevInSection` 生成上一篇（更早）/下一篇（更晚）；箭头用 `assets/icons/features/chevron-left|right.svg` 内联（`resources.Get` + `.Content | safeHTML`）；i18n 键 `prevNext/prevPost/nextPost` 五语齐备。
+  - `assets/css/features/prevnext.css`：`.page-prevnext__link{position:fixed; z-index:35}`；宽屏钉下方左右（`bottom: calc(var(--footer-h) + 1rem)`，胶囊+文字）；`@media (max-width:768px)` 转为 `top:50%` 边缘半透明圆钮、隐藏 `.page-prevnext__label`；`body.chrome-hidden` 时箭头（`opacity:0;pointer-events:none`）、`header[data-floating-nav]`（`translateY(-100%)`）、`footer`（`translateY(100%)`）整体隐藏。
+  - `assets/js/features/prevnext.js`：常驻模块（仅挂入 `features/index.js` 的 `initOnce`，不进 rewire——document 级委托 + body 类，不依赖容器内 DOM 存活）；窄屏点击正文中央区域切换 `body.chrome-hidden`；`a/button/input/…/header/footer/.page-prevnext__link/.xhs-sidenav` 命中及 `nav-drawer-open`/`search-open`/拖选文本时跳过。
+- **产物验证**：`hugo hugo --source exampleSite` 构建；JS 无诊断告警。
+- **经验沉淀**：编码规范 §7.25 已追加（上下篇顺序语义、常驻模块挂载位、chrome-hidden 类契约）。
+- **迭代修正（同日）**：（1）宽屏左右箭头由「视口边缘为基准」改为「以正文内容列左右缘为基准」——功能层定位改用 CSS 变量 `--page-prevnext-prev-left/next-right`（默认仍贴视口 1.5rem，其他风格不受影响），xhs 风格层利用 `.xhs-article:has(.xhs-toc)`/`:not(:has(.xhs-toc))` 相邻兄弟选择器覆写为「main 居中留白 + 内距 + 目录列 13rem + 列距 2rem」/「仅居中留白 + 内距」的公式，避免箭头跑到目录栏左端；（2）窄屏点击切换限定**仅文章页**生效——click 兜底判断 `document.querySelector('.page-prevnext')` 在场才切换，首页/Section 无此 DOM、不切换，杜绝「顶栏/页脚消失而屏幕全是卡片无空白可点恢复」的死态。
