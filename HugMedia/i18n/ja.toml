@@ -98,3 +98,5 @@
   other = "前の記事"
 [nextPost]
   other = "次の記事"
+[toTop]
+  other = "トップへ戻る"
