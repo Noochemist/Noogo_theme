@@ -365,3 +365,12 @@ exampleSite/                     # 独立演示站（theme=HugMedia，5 语内�
 - **产物验证**：`hugo hugo --source exampleSite` 构建；JS 无诊断告警。
 - **经验沉淀**：编码规范 §7.25 已追加（上下篇顺序语义、常驻模块挂载位、chrome-hidden 类契约）。
 - **迭代修正（同日）**：（1）宽屏左右箭头由「视口边缘为基准」改为「以正文内容列左右缘为基准」——功能层定位改用 CSS 变量 `--page-prevnext-prev-left/next-right`（默认仍贴视口 1.5rem，其他风格不受影响），xhs 风格层利用 `.xhs-article:has(.xhs-toc)`/`:not(:has(.xhs-toc))` 相邻兄弟选择器覆写为「main 居中留白 + 内距 + 目录列 13rem + 列距 2rem」/「仅居中留白 + 内距」的公式，避免箭头跑到目录栏左端；（2）窄屏点击切换限定**仅文章页**生效——click 兜底判断 `document.querySelector('.page-prevnext')` 在场才切换，首页/Section 无此 DOM、不切换，杜绝「顶栏/页脚消失而屏幕全是卡片无空白可点恢复」的死态。
+
+## 二十八、2026-12-05 迭代：Markdown 表格横向滚动（窄屏不截断）
+- **需求**：窄屏下内容超宽的 Markdown 表格会被右侧窗口截断，用户明确要求「手拖滑动表格」（触屏原生横向拖动）。
+- **方案（render hook 源头包裹，服务端直出）**：Hugo v0.14x+ 新增表格渲染钩子 `_markup/render-table.html`——Hugo 将 `THead/TBody`（结构化行×单元格）传入，**没有 `.Inner`/`.Table` 原始 HTML**（与 codeblock/link hook 同是 render hook 但 context 不同），需按 GFM 语义手动重建 `<table>`；输出 `<div class="table-scroll">` 包裹后再按行 `range`、单元格 `range .` 输出 `<th>/<td>`，`.Alignment`（left/center/right）映射内联 `style="text-align: …"`，`.Text` 为 `template.HTML`（内联 HTML 已转义，`&lsquo;` 实体保留）。
+- **命名陷阱**：文件必须是 `render-table.html`，写成 `table.html` 会被 Hugo 判为 `unrecognized render hook template` 而**静默跳过**（初始踩过）；表格钩子自 Hugo v0.14x 起可用，当前 v0.168 实测正常。
+- **CSS（基础层 `base/typography.css`）**：`.table-scroll{ max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; overscroll-behavior-inline:contain; margin:var(--space-6) 0 }` + `.table-scroll table{ margin:0; min-width:100% }`——触屏手指原生拖动横向滑动（无需 JS），`overscroll-behavior-inline:contain` 防横向滚动链冒泡到整页；`min-width:100%` 保证不足一屏的表格仍占满容器。
+- **避免过度设计**：不加 `white-space:nowrap`（会把本可换行的窄表格也逼出滚动条）、不做负 margin 出血（破坏 main 内边距观感）、不加 JS 手势（原生横向滚动已覆盖触屏/Shift+滚轮）；swup 换页后容器随 `#main-content` 重建、无需 rewire。
+- **产物验证**：`hugo --source exampleSite` 构建通过；56 个含表格页面全部输出 `<div class="table-scroll">…</table></div>`，grep 校验零裸 `<table>`；CSS 产物含 `.table-scroll` 规则。行为验证（窄屏手拖）留待用户实测。
+- **经验沉淀**：编码规范 §7.26 已追加（render-table 命名、context 结构、滚动容器契约、通用经验）。

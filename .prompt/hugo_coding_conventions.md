@@ -327,3 +327,11 @@ layouts/
 - **宽屏定位以正文列而非视口为基准（同日修正）**：`position:fixed` 以视口为参照，页面居中布局下会跑到目录栏左端；对齐「正文内容列」须让间距可覆写——功能层用 `left: var(--page-prevnext-prev-left, 1.5rem)` / `right: var(--page-prevnext-next-right, 1.5rem)` 承载默认视口偏移；风格层用相邻兄弟选择器 `.xhs-article:has(.xhs-toc) + .page-prevnext .page-prevnext__prev`（无目录列则 `:not(:has(...))` + 同一条）覆写为「居中留白 `(100vw - min(100vw, --container-max))/2` + main 内距 `--space-6` + 左列 13rem + 列距 2rem（左）」/「仅居中留白 + 内距（右）」。窄屏 media 块内直接写 `left:0.5rem`（同特异性后出现覆盖 var() 引用，CSS 变量不影响窄屏钉位）。**通用经验：fixed 元素对齐居中列时，把「默认距视口」与「风格层覆写距正文」分离成变量，避免把风格布局常量写进功能层。**
 - **窄屏点击切换限定文章页（同日修正）**：document 级委托对首页/Section 同样生效会制造死态（顶栏/页脚已隐藏、屏幕全是卡片无空白可点恢复）；以「本模块 DOM 是否在场」做守卫（`document.querySelector('.page-prevnext')` 存在才切换）即可，不必依赖 `body.is-page`（后者由 topbar 同步，模块间零耦合更稳）。**通用经验：document 级委托的「页面级」行为，用行为所属 DOM 会否在场作为隐式开关，最贴近模块自治边界。**
 - **半透明统一为通用态（同日微调）**：宽窄两态胶囊/圆钮均半透明 `opacity: 0.55`，`hover` 恢复 `opacity: 1` 保证可读性；半透明声明放通用 `.page-prevnext__link`（单点来源），窄屏 media 块内不再重复，`body.chrome-hidden` 的 `opacity: 0` 随 specificity（含 body 前缀）天然压过通用值。
+
+### 7.26 表格横向滚动（render-table hook · 2026-12-05）
+
+- **命名必须是 `render-table.html`**（`layouts/_markup/` 下），写成 `table.html` 会被 Hugo 报 `unrecognized render hook template` 静默跳过（Hugo v0.14x+；当前 v0.168 实测可用）。
+- **上下文无 `.Inner`/`.Table`**（与 codeblock/link hook 不同，`tables.tableContext` 是结构化数据）：可用 `.Attributes`（需 `markup.goldmark.parser.attribute.block=true`）、`.Ordinal`、`.Page`、`.PageInner`、`.Position`、`.THead`/`.TBody`（行的切片，行内再套单元格）。单元格方法 `.Text`（`template.HTML` 已含内联 HTML）、`.Alignment`（`left/center/right`）。因此必须**按 GFM 语义手动重建 `<table>`**：`range .THead`/`.TBody` 每行一个 `<tr>`、行内再 `range .` 输出 `<th>/<td>`。
+- **滚动容器契约**：hook 输出 `<div class="table-scroll">` 包 `<table>`；基础层 `base/typography.css` 给 `.table-scroll` `overflow-x: auto` + `-webkit-overflow-scrolling: touch`（iOS 惯性）+ `overscroll-behavior-inline: contain`（防滚动链冒泡）。触屏手指原生拖动即可横向滑动，桌面 Shift+滚轮——**无需 JS 手势**。
+- **不要强制 `white-space: nowrap`/负 margin 出血**：让能换行的表格自然换行、只对真过宽的表格滚动，避免窄屏小表格也出滚动条、破坏 main 内边距观感；`min-width: 100%` 保住不足一屏的表格仍占满容器。
+- **通用经验**：Hugo 表格无 GFM 自带 wrapper、纯 CSS 无法给裸 `<table>` 造滚动容器；render hook 在源头包裹成本最低（服务端直出、swup 换页随容器重建、无需 JS/rewire、无闪烁）。
