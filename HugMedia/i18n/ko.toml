@@ -98,3 +98,5 @@
   other = "이전 글"
 [nextPost]
   other = "다음 글"
+[toTop]
+  other = "맨 위로"

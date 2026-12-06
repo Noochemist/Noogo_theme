@@ -335,3 +335,15 @@ layouts/
 - **滚动容器契约**：hook 输出 `<div class="table-scroll">` 包 `<table>`；基础层 `base/typography.css` 给 `.table-scroll` `overflow-x: auto` + `-webkit-overflow-scrolling: touch`（iOS 惯性）+ `overscroll-behavior-inline: contain`（防滚动链冒泡）。触屏手指原生拖动即可横向滑动，桌面 Shift+滚轮——**无需 JS 手势**。
 - **不要强制 `white-space: nowrap`/负 margin 出血**：让能换行的表格自然换行、只对真过宽的表格滚动，避免窄屏小表格也出滚动条、破坏 main 内边距观感；`min-width: 100%` 保住不足一屏的表格仍占满容器。
 - **通用经验**：Hugo 表格无 GFM 自带 wrapper、纯 CSS 无法给裸 `<table>` 造滚动容器；render hook 在源头包裹成本最低（服务端直出、swup 换页随容器重建、无需 JS/rewire、无闪烁）。
+
+### 7.27 文章回顶部按钮（totop · 2026-12-05）：窄屏专属、并入 prevNext 功能家族
+
+- **归属决策**：回顶部按钮**不新开 feature 开关/JS 模块**——并入 `prevnext` 功能家族：模板新 partial `features/totop.html`（同受 `[params.features].prevNext` 开关节制）、样式写进 `features/prevnext.css`、交互逻辑挂进 `features/prevnext.js`。理由：它只在文章页且只在窄屏有意义，与上下篇箭头共享「窄屏 + `body.chrome-hidden` 极简阅读」同一套场景，独立成模块只有重复的开关/挂载/守卫样板。
+- **宽屏隐藏**：`.page-totop { display: none }`——宽屏由滚动条承担回顶，按钮不存在即不占位不误触；窄屏 media 块内 `display: inline-flex` 才现身。
+- **窄屏定位（与箭头同家族的一员）**：`position: fixed; right: 0.5rem; bottom: calc(var(--footer-h, 3.75rem) + 0.5rem); z-index: 35`（与上下篇箭头同层，高于页脚 30、低于顶栏 50）——钉在页面右下角、固定页脚上方；毛玻璃 + 50% 圆形 + `opacity: 0.55` 半透明 + hover 恢复，与上下篇窄屏圆钮完全同一观感函数。
+- **chrome-hidden 差异化行为**：与箭头「隐藏（`opacity:0 + pointer-events:none`）」不同，回顶部按钮在极简阅读态**不消失而是下移**——`body.chrome-hidden .page-totop { bottom: 0.5rem }`。语义：页脚滑出视图后它的占位空出，按钮顺势贴到屏幕最底部「占据页脚原位置」，让你在隐藏一切 UI 读长文时仍可一键回顶。它留在屏幕上不违反「极简」：它自身就是逃离极简态的救生通道。
+- **交互（document 委托 + 数据属性）**：`[data-totop]` 命中（`e.target.closest('[data-totop]')`）→ `window.scrollTo({ top: 0, behavior: 'smooth' })`（`prefers-reduced-motion: reduce` 时 `auto`）；按钮列入 `INTERACTIVE` 名单，天然不会被上方「点击中央区域切换显隐」逻辑误触发。
+- **文章页判定延伸**：中央点击切换的守卫由「`.page-prevnext` 在场」扩为「`.page-prevnext` 或 `.page-totop` 任一在场」——保证无上下篇的文章也能进出极简态。
+- **i18n**：键 `toTop`（回到顶部）五语齐备，模板 `i18n "toTop" | default "回到顶部"` 兜底，`aria-label` 供读屏。
+- **触屏「点击样式残留」根因与修复（同日修正，两轮迭代）**：触屏点按由浏览器把 touch 模拟成 mouseover，`opacity:1` 的 `:hover` 常驻按钮 → 「点完回不到半透明」；另 Chrome Android 点按 `<button>` 会命中 `:focus-visible` 焦点环残留。修法（对上下篇箭头与回顶部同家族一致生效）：① `:hover` 体包进 `@media (hover: hover)`，只给真正能悬停的指针（鼠标/触控板）；② **按压即时反馈共享化**——`.page-prevnext__link` 与 `.page-totop` 合并为同一选择器组（`opacity:.55` 通用态 + 合并 hover/pressed 块，单点维护观感一致），`:active` 与 JS `.is-pressed` 并用：`pointerdown` 同步加类（触屏极短点按下 `:active` 可能不绘制帧、按压「看不见」，类保证必现——active press），`transition-duration:80ms` 快进、松手 0.3s 慢出（fast-fade-in / slow-fade-out，短点也看得见）；`pressedEl` 显式追踪，防指针滑出后漏移除再次粘滞；③ JS 指针点击（`e.detail > 0`）后 `btn.blur()` 收掉残留焦点环，键盘激活（detail=0）保留焦点。
+- **通用经验**：「页面右下角回顶按钮」这类小不点 UI，判断是否单立模块看两条——是否跨页面（是给全站，否基本贴页面功能）、是否共享场景/守卫（与既有模块共享显隐契约、命中名单、开关时合并进去，杜绝二重委托样板）。

@@ -98,3 +98,5 @@
   other = "Previous"
 [nextPost]
   other = "Next"
+[toTop]
+  other = "Back to top"

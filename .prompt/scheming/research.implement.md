@@ -374,3 +374,13 @@ exampleSite/                     # 独立演示站（theme=HugMedia，5 语内�
 - **避免过度设计**：不加 `white-space:nowrap`（会把本可换行的窄表格也逼出滚动条）、不做负 margin 出血（破坏 main 内边距观感）、不加 JS 手势（原生横向滚动已覆盖触屏/Shift+滚轮）；swup 换页后容器随 `#main-content` 重建、无需 rewire。
 - **产物验证**：`hugo --source exampleSite` 构建通过；56 个含表格页面全部输出 `<div class="table-scroll">…</table></div>`，grep 校验零裸 `<table>`；CSS 产物含 `.table-scroll` 规则。行为验证（窄屏手拖）留待用户实测。
 - **经验沉淀**：编码规范 §7.26 已追加（render-table 命名、context 结构、滚动容器契约、通用经验）。
+
+## 二十九、2026-12-05 迭代：文章页回顶部按钮（窄屏专属，并入 prevNext 功能家族）
+- **需求**：窄屏为文章加回顶部按钮——只有上箭头、无文字、半透明、风格与上下篇相同，位于页面右下角、Footer 上方；点击屏幕中央进入极简阅读（`body.chrome-hidden`，顶栏/上下篇/Footer 全隐藏）时，按钮下移至屏幕最底部占据 Footer 原位置。
+- **形态落地**（并入既有 `prevnext` 功能家族，不开新 feature/JS 模块）：
+  - `assets/icons/features/chevron-up.svg`：新增上箭头图标（与左右箭头同规范，24×24 stroke 内联）。
+  - `_partials/features/totop.html`：`<button class="page-totop" data-totop>`，`resources.Get` 内联图标；同受 `[params.features].prevNext` 开关节制；随 `page-xhs.html` 在 `prevnext.html` 之后引入。
+  - `assets/css/features/prevnext.css`：宽屏 `display:none`；窄屏 `@media (max-width:768px)` 现身——`position:fixed; right:.5rem; bottom:calc(var(--footer-h) + .5rem); z-index:35`，毛玻璃圆形 `opacity:.55` hover 恢复，与上下篇窄屏圆钮同观感；`body.chrome-hidden .page-totop{bottom:.5rem}`——Footer 滑出后按钮下移占据其原位置，成为极简态的「逃生通道」（与箭头 opacity:0 隐藏的差异化行为）。
+  - `assets/js/features/prevnext.js`：`INTERACTIVE` 名单追加 `.page-totop`；新增 `[data-totop]` document 委托点击 → `window.scrollTo({top:0,behavior:'smooth'})`（尊重 `prefers-reduced-motion`）；文章页切换守卫扩为「`.page-prevnext || .page-totop` 任一在场」。
+- **迭代修正（同日 · 一轮）**：触屏点按后按钮停留在「点击样式」（`opacity:1` + 品牌色 + 焦点环）回不到半透明——根因是触屏 `:hover` 粘滞 + Chrome/Android 点按命中 `:focus-visible`。修复：`:hover` 体收入 `@media (hover: hover)`、按压反馈改即时 `:active`、JS 指针点击 `btn.blur()`；对上下篇箭头同族一致生效。编码规范 §7.27 已追加「触屏点击样式残留」条目。
+- **迭代修正（同日 · 二轮）**：首轮后用户反馈——按压反馈不明显（触屏极短点按下 `:active` 不绘制帧、「看不见」状态改变），且要求与上下篇箭头观感/复用一致。二轮落地：① CSS 状态块重构为共享选择器组——`.page-prevnext__link, .page-totop { opacity:.55 }` 通用态 + hover/pressed 合并（同一观感函数，单点维护）；② JS `pointerdown` 同步加 `.is-pressed` 类（`:active` 与 `.is-pressed` 并用，`pressedEl` 显式追踪防滑出粘滞），并加 `transition-duration:80ms` 快进、松手 0.3s 慢出——极短点按也必现按压态；JS/CSS 复用同一 `PRESS_SURFACES = '.page-prevnext__link, .page-totop'` 选择器串。产物（`.is-pressed`、`pointerdown`、80ms 过渡）构建校验通过；实机观感留待用户实测。
