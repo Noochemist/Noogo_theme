@@ -1,0 +1,35 @@
+schema: spec-driven
+
+# OpenSpec change-level conventions only.
+# Project-wide Agent duties live in the root `AGENTS.md`.
+# This file is copied to openspec/config.yaml on init.
+context: |
+  【Change 目录命名】
+  所有 OpenSpec changes 目录名必须以两位数字前缀开头，形如 `m01-`、`m03-`、`m11-`，
+  以便目录按阶段正确排序；阶段编号在 `.project-flow/01-planning/milestones.md` 中登记。
+
+  【命名与内容语言】
+  OpenSpec 的文件名与目录名一律沿用既有的英文名称规范（如 `proposal.md`、`design.md`、
+  `tasks.md`、`spec.md`、`changes/`、`specs/`），不得改为中文；文件内容（含标题、正文、
+  任务描述等）统一使用中文撰写。
+
+# Per-artifact rules (optional)
+# Keep change artifacts scoped to the change; project-level duties are in AGENTS.md.
+rules:
+  proposal:
+    - Scope must be limited to this change
+    - Link to .project-flow/01-planning/roadmap.md when a roadmap item is involved
+  design:
+    - Record change-local design decisions only
+  tasks:
+    - Keep tasks small, ordered by dependency, each with a verification method
+
+# Per-operation guidance (optional)
+operations:
+  apply:
+    guidance:
+      - Update `tasks.md` checkboxes only for work completed in this change
+      - Do not redo checked tasks unless explicitly requested
+  archive:
+    guidance:
+      - Archive only after the change has been verified
