@@ -8,7 +8,10 @@
   "scripts": {
     "build": "cd exampleSite && hugo --minify && cd .. && npx pagefind",
     "dev": "cd exampleSite && hugo server --disableFastRender",
-    "search": "npx pagefind"
+    "search": "npx pagefind",
+    "test": "python3 tests/run_tests.py",
+    "test:matrix": "python3 tests/run_tests.py --matrix full",
+    "test:matrix:quick": "python3 tests/run_tests.py --matrix basic"
   },
   "dependencies": {
     "@swup/preload-plugin": "^3.2.12",

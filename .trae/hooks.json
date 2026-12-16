@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo \"[$(date '+%Y-%m-%d %H:%M:%S')] SessionStart hook fired\" >> .trae/hook-session-test.log 2>&1; (say 'session start' &)"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo \"[$(date '+%Y-%m-%d %H:%M:%S')] Stop hook fired\" >> .trae/hook-stop-test.log 2>&1; (say 'hooks done' &)"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -5,6 +5,13 @@ public/
 temp-feature/
 hugo.log
 hugo.pid
+tests/reports/
+
+# ---------- HugMedia 测试运行时产物 ----------
+# 矩阵 overlay、变体构建产物、测试报告（tests/lib 源码除外）
+HugMedia/tests/reports/
+# fixture 参照样例外的临时构建目录
+HugMedia/tests/fixtures/config/tmp/
 # ============================================
 # common ignore files
 # ============================================

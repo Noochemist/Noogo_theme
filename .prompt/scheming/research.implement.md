@@ -384,3 +384,13 @@ exampleSite/                     # 独立演示站（theme=HugMedia，5 语内�
   - `assets/js/features/prevnext.js`：`INTERACTIVE` 名单追加 `.page-totop`；新增 `[data-totop]` document 委托点击 → `window.scrollTo({top:0,behavior:'smooth'})`（尊重 `prefers-reduced-motion`）；文章页切换守卫扩为「`.page-prevnext || .page-totop` 任一在场」。
 - **迭代修正（同日 · 一轮）**：触屏点按后按钮停留在「点击样式」（`opacity:1` + 品牌色 + 焦点环）回不到半透明——根因是触屏 `:hover` 粘滞 + Chrome/Android 点按命中 `:focus-visible`。修复：`:hover` 体收入 `@media (hover: hover)`、按压反馈改即时 `:active`、JS 指针点击 `btn.blur()`；对上下篇箭头同族一致生效。编码规范 §7.27 已追加「触屏点击样式残留」条目。
 - **迭代修正（同日 · 二轮）**：首轮后用户反馈——按压反馈不明显（触屏极短点按下 `:active` 不绘制帧、「看不见」状态改变），且要求与上下篇箭头观感/复用一致。二轮落地：① CSS 状态块重构为共享选择器组——`.page-prevnext__link, .page-totop { opacity:.55 }` 通用态 + hover/pressed 合并（同一观感函数，单点维护）；② JS `pointerdown` 同步加 `.is-pressed` 类（`:active` 与 `.is-pressed` 并用，`pressedEl` 显式追踪防滑出粘滞），并加 `transition-duration:80ms` 快进、松手 0.3s 慢出——极短点按也必现按压态；JS/CSS 复用同一 `PRESS_SURFACES = '.page-prevnext__link, .page-totop'` 选择器串。产物（`.is-pressed`、`pointerdown`、80ms 过渡）构建校验通过；实机观感留待用户实测。
+
+## 三十、2026-12-06 迭代：测试体系标准化（L0/L1 自动 + 矩阵 + 用例库）
+- **设计**：`.prompt/test_design.md` 为总设计（参照 `.prompt/test_design/` 通用方法与项目规范两份文档）；四级分层 L0（单测）/L1（集成）/L2（浏览器）/L3（人工），Feature 矩阵 S0 基线/S1 全关/S2 单开/S3 单关。
+- **脚本选型**：跨平台（Win/mac/Linux）用 Python 3 stdlib 零依赖替代 Bash；Vitest 按默认建议暂不引入，原三个 JS 纯逻辑（anchor-id 清洗、term 计算、lang-target 三态）改为集成层静态断言覆盖，保持零新增依赖。
+- **落地骨架**：`tests/run_tests.py`（总入口，退出码 0/1/2/3）+ `tests/lib/`（common/builder/configmatrix/server/htmlchecks）+ `integration/t00~t70` 八套件；`package.json` 桥接 `test` / `test:matrix` / `test:matrix:quick`；`.gitignore` 忽略 `tests/reports/`。矩阵 overlay 由 configmatrix 程序化生成（basic 21 变体、full 40 变体），写入 `reports/overlays/`，`fixtures/config/` 只留手写参照样例。
+- **实测产物契约校准**（写定了之前假设依据）：`<html data-config>` 由 Hugo `jsonify|safeJS` 输出、含 HTML 实体转义（`&#34;`）——解析前须 unescape；`data-features` 为多行逗号分隔的小写键列表；swup 双容器（`#main-content` + `[data-lang-switch]`）、分页钩子、评论挂点等契约以此为准。
+- **断链分类策略**：`t60_internal_links.py` 用 `<article>/<main>` 容器区分模板区（chrome）断链 FAIL（回归拦截）与正文区断链 WARN（仅内容质量提示），避免示例内容自身笔误阻塞主题回归。服务端 `server.py` 补 `protocol_version="HTTP/1.1"` 使 keep-alive 复用生效。
+- **SPA 开关联动**：S3 单关 spa 断言 `mtx-07/mtx-07b` 落在矩阵阶段（t40 full 分支）——检查变体 `build-s3-spa` 产物无 `swup-loader.js` 且 `data-features` 无 `spa` 键；基线 t70 仅做 swup 资产存在与非空校验。
+- **用例库与文档模板**：`tests/test-cases/`（feature-style-switch、release-regression 人工核对清单）；`docs/development/testing/`（test-plan 摘要模板、regression-checklist 按改动范围选回归、release-report 三态模板）。
+- **基线回归结果**：`npm test` 基线 109 断言 106 通过 0 失败（3 WARN 均属预期：math 按需加载契约、正文区示例内容断链）；`--matrix full` 40 变体全部构建成功，t40 矩阵断言全过（含 mtx-07/mtx-07b），最终退出码 0。
