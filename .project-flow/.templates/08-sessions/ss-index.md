@@ -15,14 +15,8 @@
 
 ## 文件结构
 
-从 `.templates/08-sessions/YY-MMDD-session.md` 复制模板，放入对应日期目录并改名为 `NNN-任务名称.md`，
-同步把 frontmatter 的 `session_id` 改为文件名 stem（不含 `.md`）。结构如下：
-
-- **顶部 frontmatter**：会话级元信息（session_id、project_root、agent、git_branch、git_commit、changes），整个文件只出现一次
-- **正文标题**：`# 任务名称`
-- **开头**：时间、模型、耗时（任务执行时长）
-- **固定小节**：用户诉求 / 关键交互与决策 / 改动文件 / 验证结果 / 遗留问题 / 下一步
-- 一次任务一个文件，不再在同一文件追加轮次或重复 frontmatter
+文件结构与填写方式以模板 `.templates/08-sessions/YY-MMDD-session.md` 为准：从模板复制到对应日期目录并改名为 `NNN-任务名称.md`，
+同步把 frontmatter 的 `session_id` 改为文件名 stem（不含 `.md`）。本索引不再重复列出结构细节。
 
 ## 归档概览
 
@@ -45,14 +39,8 @@
 
 ## 文件结构
 
-从 `.templates/08-sessions/YY-MMDD-session.md` 复制模板，放入对应日期目录并改名为 `NNN-任务名称.md`，
-同步把 frontmatter 的 `session_id` 改为文件名 stem（不含 `.md`）。结构如下：
-
-- **顶部 frontmatter**：会话级元信息（session_id、project_root、agent、git_branch、git_commit、changes），整个文件只出现一次
-- **正文标题**：`# 任务名称`
-- **开头**：时间、模型、耗时（任务执行时长）
-- **固定小节**：用户诉求 / 关键交互与决策 / 改动文件 / 验证结果 / 遗留问题 / 下一步
-- 一次任务一个文件，不再在同一文件追加轮次或重复 frontmatter
+文件结构与填写方式以模板 `.templates/08-sessions/YY-MMDD-session.md` 为准：从模板复制到对应日期目录并改名为 `NNN-任务名称.md`，
+同步把 frontmatter 的 `session_id` 改为文件名 stem（不含 `.md`）。本索引不再重复列出结构细节。
 
 ## 归档概览
 
