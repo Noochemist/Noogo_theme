@@ -24,4 +24,4 @@
 - Phase 0–3 全部功能迭代（30+ 轮，2026-11-18 ~ 2026-12-06，详见 `research.implement.md`）
 - `.project-flow/` + `openspec/` 双管理机制初始化（commit `3458ef3`）
 - swup 疑难经验同步至 `agent_lessons/` 并登记索引（10 条）
-- m00 基线 change 建立：`openspec/changes/m00-hugmedia-baseline/`（7 个能力规格，`openspec validate` 通过）
+- m00 基线 change 建立：`openspec/changes/m00-hugomedia-baseline/`（7 个能力规格，`openspec validate` 通过）

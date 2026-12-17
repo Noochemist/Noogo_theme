@@ -49,4 +49,4 @@
 ## 关联
 
 - 关联会话：`26-1216/002-双管理机制接管实施.md`
-- 源码：`HugMedia/assets/js/spa/swup-loader.js`、`_partials/features/lang-switch.html`、`_partials/pages/lang-target.html`
+- 源码：`HugoMedia/assets/js/spa/swup-loader.js`、`_partials/features/lang-switch.html`、`_partials/pages/lang-target.html`

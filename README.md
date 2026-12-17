@@ -10,11 +10,11 @@ A growing collection of Hugo themes. Each theme lives in its own directory with 
 
 | 主题 / Theme | 简介 / Synopsis | 文档 / Docs |
 | --- | --- | --- |
-| [HugMedia](HugMedia/) | Hugo + 社媒风格：五语、五种社交风格一键切换 | [HugMedia/README.md](HugMedia/README.md) |
+| [HugoMedia](HugoMedia/) | Hugo + 社媒风格：五语、五种社交风格一键切换 | [HugoMedia/README.md](HugoMedia/README.md) |
 
-**HugMedia** 是 *Hugo + social media* 的合成词：以社交平台视觉为核心的 Hugo 主题，内置中英日韩越五语与 `xhs` / `zhihu` / `wechat` / `medium` / `quora` 五种风格，切换仅改 `params.style` 一个参数。
+**HugoMedia** 是 *Hugo + social media* 的合成词：以社交平台视觉为核心的 Hugo 主题，内置中英日韩越五语与 `xhs` / `zhihu` / `wechat` / `medium` / `quora` 五种风格，切换仅改 `params.style` 一个参数。
 
-HugMedia blends *Hugo* + *social media*: a theme centred on social-platform visual languages, shipping five languages and five switchable platform styles — toggling a style is a one-parameter change.
+HugoMedia blends *Hugo* + *social media*: a theme centred on social-platform visual languages, shipping five languages and five switchable platform styles — toggling a style is a one-parameter change.
 
 ## 规划 / Roadmap
 

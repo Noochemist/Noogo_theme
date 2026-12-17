@@ -1,4 +1,4 @@
-# HugMedia（drhugo_theme）— 项目管理入口
+# HugoMedia（Noogo_theme）— 项目管理入口
 
 > 本目录是项目级的规划、架构、决策、质量与知识管理区，与 `openspec/`（变更规格）分工协作。
 > 创建于 2026-12-16。
@@ -30,15 +30,15 @@
 
 ## 本地启动方式
 
-### Hugo 主题站点（HugMedia/）
+### Hugo 主题站点（HugoMedia/）
 
-- 开发预览：`npm run dev`（等价 `cd HugMedia/exampleSite && hugo server --disableFastRender`）
-- 构建发布：`npm run build`（等价 `cd HugMedia/exampleSite && hugo --minify` + `npx pagefind` 生成搜索索引）
+- 开发预览：`npm run dev`（等价 `cd HugoMedia/exampleSite && hugo server --disableFastRender`）
+- 构建发布：`npm run build`（等价 `cd HugoMedia/exampleSite && hugo --minify` + `npx pagefind` 生成搜索索引）
 - 前端依赖：`swup`（v4）+ `@swup/preload-plugin` + `@swup/scroll-plugin`、`katex`、`mermaid`，由 npm 安装；构建后产物经 Hugo Pipes 指纹化。
 
 ### 后端/工具运行约定（自 AGENTS.md §3.4 迁移保留）
 
-> 当前 HugMedia 为纯静态 Hugo 主题，无 Python 后端，以下为模板遗留的项目级约定，若后续引入后端服务再启用。
+> 当前 HugoMedia 为纯静态 Hugo 主题，无 Python 后端，以下为模板遗留的项目级约定，若后续引入后端服务再启用。
 
 - 后端一律使用 uv 管理：Python 固定 3.12，依赖由 `backend/uv.lock` 锁定。
 - 安装或同步依赖用 `uv sync`，新增依赖用 `uv add`，运行 Python 或 uvicorn 一律加 `uv run`；不使用系统 `python3` 或 `pip`。
@@ -89,4 +89,4 @@
 
 ### 6. 主题构建与环境
 
-exampleSite 经符号链接使用主题源码，`hugo.toml` 已指定 `theme = 'HugMedia'`；在 exampleSite 下构建或 `hugo server` 无需 `-t`/`--theme` 参数。
+exampleSite 经符号链接使用主题源码，`hugo.toml` 已指定 `theme = 'HugoMedia'`；在 exampleSite 下构建或 `hugo server` 无需 `-t`/`--theme` 参数。

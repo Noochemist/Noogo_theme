@@ -10,7 +10,7 @@
 
 | 编号 | 主题 | 状态 | 对应 change |
 |---|---|---|---|
-| M00 | 基础设施与多风格 CSS 预置 | 已归档 🗄️ 2026-12-16 | `m00-hugmedia-baseline` |
+| M00 | 基础设施与多风格 CSS 预置 | 已归档 🗄️ 2026-12-16 | `m00-hugomedia-baseline` |
 | M01 | 非 xhs 风格模板接线 | 规划中 | `m01-style-template-wiring` |
 | M02 | 多风格切换验证与收尾 | 待验证 | `m02-style-verification` |
 | M03 | 测试体系与文档正式化 | 规划中 | `m03-testing-and-docs` |

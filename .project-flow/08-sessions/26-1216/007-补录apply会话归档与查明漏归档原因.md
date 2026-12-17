@@ -1,6 +1,6 @@
 ---
 session_id: "007-补录apply会话归档与查明漏归档原因"
-project_root: "/Users/schore/zscodes/drhugo_theme"
+project_root: "/Users/schore/zscodes/Noogo_theme"
 agent: "DeepSeek-V4-Flash"
 git_branch: "launch-project-flow-openspec"
 git_commit: "3458ef3"
@@ -21,7 +21,7 @@ changes: []
 
 ### 模型输出
 
-"已补录 `006-apply基线变更m00-hugmedia-baseline.md`（含用户问答、改动文件、验证结果与遗留问题），并更新 `ss-index.md` 登记第 6 个文件。根因定位如下：本次任务经 openspec-apply-change skill 驱动执行，skill 的输出模板（Implementation Complete）本身就是收尾，未在最终回复前回到 AGENTS.md §4 的会话归档检查流程；上一轮新增的『恢复补录规则』只约束『上下文恢复时』不算，且技能流程与 AGENTS.md 归档义务之间缺少对接钩子，导致技能完成即视为任务完成、跳过项目级归档义务。"
+"已补录 `006-apply基线变更m00-hugomedia-baseline.md`（含用户问答、改动文件、验证结果与遗留问题），并更新 `ss-index.md` 登记第 6 个文件。根因定位如下：本次任务经 openspec-apply-change skill 驱动执行，skill 的输出模板（Implementation Complete）本身就是收尾，未在最终回复前回到 AGENTS.md §4 的会话归档检查流程；上一轮新增的『恢复补录规则』只约束『上下文恢复时』不算，且技能流程与 AGENTS.md 归档义务之间缺少对接钩子，导致技能完成即视为任务完成、跳过项目级归档义务。"
 
 ### 改动文件
 

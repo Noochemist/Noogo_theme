@@ -8,7 +8,7 @@
 
 | 优先级 | 任务 | 对应 change | 说明 |
 |---|---|---|---|
-| 高 | 建立 m00 基线 change，固化现有行为规格 | `m00-hugmedia-baseline` | 双管理机制正式接管的第一个 change |
+| 高 | 建立 m00 基线 change，固化现有行为规格 | `m00-hugomedia-baseline` | 双管理机制正式接管的第一个 change |
 | 高 | zhihu 风格模板接线 | `m01-style-template-wiring` | 按 xhs 接线范式推进 |
 | 高 | medium 风格模板接线 | `m01-style-template-wiring` | 含风格特有布局差异 |
 | 中 | wechat 风格模板接线 | `m01-style-template-wiring` | |

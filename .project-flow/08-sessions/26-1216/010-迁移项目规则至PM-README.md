@@ -1,6 +1,6 @@
 ---
 session_id: "010-迁移项目规则至PM-README"
-project_root: "/Users/schore/zscodes/drhugo_theme"
+project_root: "/Users/schore/zscodes/Noogo_theme"
 agent: "DeepSeek-V4-Flash"
 git_branch: "launch-project-flow-openspec"
 git_commit: "3458ef3"

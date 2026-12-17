@@ -33,14 +33,14 @@
 
 ## 5. 编码前必读文档
 
-修改 HugMedia 代码前（在遵守第 4 节前提下）先读取：
+修改 HugoMedia 代码前（在遵守第 4 节前提下）先读取：
 1. `./prompt/scheming/research.implement.md` — 调研实施进度
 2. `./prompt/hugo_coding_conventions.md` — 编码规范
 3. `./prompt/swup.knowhow.md` — swup 知识库（如遇 Swup/SPA 相关问题（无限滚动、多语言切换、评论、公式/图表、侧栏常驻等）优先参考此文件）
 
 ## 6. 主题构建与环境
 
-exampleSite 经符号链接使用主题源码，`hugo.toml` 已指定 `theme = 'HugMedia'`；在 exampleSite 下构建或 `hugo server` 无需 `-t`/`--theme` 参数。
+exampleSite 经符号链接使用主题源码，`hugo.toml` 已指定 `theme = 'HugoMedia'`；在 exampleSite 下构建或 `hugo server` 无需 `-t`/`--theme` 参数。
 
 ## 7. 文档同步（必须遵守）
 
