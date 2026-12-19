@@ -27,7 +27,7 @@
 
 # 知识库索引
 
-> 更新于：2026-12-16
+> 更新于：2026-12-19
 
 > 对话中产生的技术原理与术语记录于此，均给出中英文名称。
 
@@ -46,4 +46,7 @@
 
 | 条目 | 中文名 | 英文名 | 分类 |
 |---|---|---|---|
-| {{条目路径}} | {{中文名}} | {{英文名}} | {{分类}} |
+| glossary.md | 术语对照 | Glossary | glossary |
+| concepts/mobile-scroll-chain-stall-under-fixed-overlay.md | 固定浮层下的移动端触摸滚动链间歇冻结 | Touch Scroll Chain Stall under Fixed Overlays | concepts |
+| technologies/css-compositing-layer-hints.md | CSS 合成层提示 | CSS Compositing Layer Hints | technologies |
+| technologies/css-overscroll-behavior.md | CSS 溢出滚动行为 | CSS Overscroll Behavior | technologies |

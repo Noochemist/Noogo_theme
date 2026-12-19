@@ -1,6 +1,6 @@
 # 疑难经验索引
 
-> 更新于：2026-12-17
+> 更新于：2026-12-19
 
 > 所有疑难经验存放在 `.project-flow/agent_lessons/`，每条经验一个独立文件。
 > 文件名即检索入口：`YY-MMDD-疑难经验名称.md`。Agent 先读本索引定位，命中后只读对应文件，不要遍历其他经验文件。
@@ -28,6 +28,10 @@
 | LESSON-0009 | `26-1204-换页后焦点残留红框.md` | 换页后 focus-visible 焦点残留红框 | #swup #focus #a11y #focus-visible | 常驻可聚焦元素换页焦点交接 | 已验证 | 2026-12-16 |
 | LESSON-0010 | `26-1204-汉堡抽屉多页同id互斥.md` | 常驻/页内抽屉同 id 冲突、点击串动 | #swup #drawer #aria #多页 | 抽屉契约复用 / id 拆分 | 已验证 | 2026-12-16 |
 | LESSON-0011 | `26-1217-编辑挂起规则不可执行与批量sed优先.md` | 编辑超时条款不可执行、批量编辑低效/重试循环 | #editing #sed #batch #rework #rule | 批量修改归档/文档 / Edit 失败重试 / 超时条款设定 | 已验证 | 2026-12-17 |
+| LESSON-0012 | `26-1217-打印fixed元素逐页重复绘制.md` | 打印 PDF 每页左下角重复出现「跳到主要内容」链接遮挡文字 | #print #pdf #css #fixed #skip-link | 浏览器原生打印/另存 PDF / `position: fixed` 元素隐藏 | 已验证 | 2026-12-17 |
+| LESSON-0013 | `26-1218-搜索下拉交互两缺陷.md` | 结果项悬停正文变横线、重新聚焦下拉不重出、hover 背景复用文字色致正文同色消失 | #search #dropdown #css #line-clamp #focusin #pagefind #hover #变量复用 | 搜索下拉样式/交互 / `-webkit-line-clamp` 容器下划线 / focusin+click 双路径 / 文字色变量误作背景 | 已验证 | 2026-12-18 |
+| LESSON-0014 | `26-1219-搜索展开动画transform劫持fixed面板包含块.md` | 窄屏搜索再展开下拉闪现小列表再变大，内容相同 | #search #dropdown #css #animation #transform #fixed #containing-block | 含 `position: fixed` 后代的容器做含 transform 的动画 / 断点切 absolute→fixed / 防止固定定位包含块被劫持 | 已验证 | 2026-12-19 |
+| LESSON-0015 | `26-1219-抽屉打开仅锁body溢出移动端背景滑动卡顿.md` | 窄屏抽屉打开后背景文章上滑一段即停顿须等重启；四轮收敛：锁根容器(否决)/删overflow(无效)/遮罩pointer-events:none(仍无效)后，剩余差异为「打开态fixed层身份变换+不透明被Safari折叠回逐帧重绘(iOS fixed→absolute降级同步) + 抽屉内overscroll-behavior:contain断链 + overflow-x:hidden令html成scroll container」三叠加；修复=抽屉/遮罩translate3d/translateZ+will-change+backface钉化合成层、窄屏抽屉滚动链overscroll auto、移动端overflow-x clip | #drawer #fixed #compositing #overscroll-behavior #overflow #scroll #iOS #mobile | 排查弹层后背景滚动怪按序：非模态不锁根/视觉遮罩恒pointer-events:none/身份态变换需translate3d+will-change显式钉层/浮层内滚动区iOS不宜contain(桌面保contain) | 已验证 | 2026-12-19 |
 
 ## 状态取值
 

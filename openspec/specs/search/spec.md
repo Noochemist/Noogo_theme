@@ -8,13 +8,25 @@
 
 ### Requirement: 搜索索引生成
 
-主题必须通过 `pagefind.yml` 与 `npx pagefind` 为站点产物生成全文搜索索引，索引配置不写死扫描路径（全量扫描 HTML 并由页面标记把关）。
+主题必须为站点产物生成 Pagefind 全文搜索索引；站点输出目录必须经由 Pagefind CLI 参数（`--site`）注入，主题内置 `pagefind.yml` 不得包含站点输出路径，仅保留主题级默认配置（如 `exclude_selectors`）。索引配置不写死扫描路径（全量扫描 HTML 并由页面标记把关）。
 
 #### Scenario: 构建后生成索引
 
 - GIVEN `npm run build` 完成 Hugo 构建
-- WHEN 执行 `npx pagefind`
-- THEN 产物目录生成可被搜索前端使用的 Pagefind 索引资产
+- WHEN 在站点输出目录调用 `npx pagefind --site <输出目录>`
+- THEN 指定输出目录生成可被搜索前端使用的 Pagefind 索引资产
+
+#### Scenario: 第三方站点不修改主题配置文件
+
+- GIVEN 第三方站点以 submodule 引入主题，未修改主题 `pagefind.yml`
+- WHEN 在自身项目根调用 `npx pagefind --site <自己的输出目录>`
+- THEN 索引在其输出目录生成，且主题 `pagefind.yml` 未被任何站点修改（主题更新不会产生站点侧配置冲突）
+
+#### Scenario: 缺少站点目录时报错提示
+
+- GIVEN 调用 Pagefind 时未提供 `--site`、`PAGEFIND_SITE` 或配置文件中的 `site` 键
+- WHEN 调用 Pagefind
+- THEN Pagefind 明确报错提示缺少站点目录，不静默生成错误索引
 
 ### Requirement: 搜索入口与结果页
 
