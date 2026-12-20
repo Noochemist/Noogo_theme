@@ -21,6 +21,7 @@
 
 ## 最近完成
 
+- 修复无限滚动分页两处剩余交互缺陷：① 上滑加载下一页后新页有时被钉到页底——`loadNext` 收尾 `finishPull({ soft: true })` 交回落动画自然归零，动画每帧 `keepPinned` 把视口钉到文档底部，新增内容就位文档变高后视口被钉到「新文档底部」；修复为硬收拢 `finishPull()` 取消动画、空白区归零，新页始终从开头出现。② 上下页按钮换页后页首被顶部悬浮导航栏遮挡——`scrollToPageStart` 直接用 `pageStarts` 文档绝对坐标滚动未预留顶栏高度；新增 `stickyHeaderOffset()`（实测 `[data-floating-nav]` 盒高 + 1rem）并在滚动目标中减去，首卡落在顶栏下方。详见 `08-sessions/26-1220/002-上滑加载新页位置漂移与页首被顶栏遮挡修复.md`
 - 修复无限滚动分页跳转最后一处视觉小瑕疵：输入页码点「跳转」时输入框数字先蹦回当前页再变目标页（`bindJump` 的 `input.blur` 无条件 `refreshControls` 回写所致）——blur 检测到 `jumpIntended` 跳转意图即跳过控件刷新、交由 go() 一次性落定。详见 `08-sessions/26-1220/001-分页跳转输入框视觉闪跳修复与归档.md`
 - 修复无限滚动分页两剩余缺陷：① `infiniteScroll=true` 点击上一页/下一页视口不滚动到目标页——新增 `pageStarts` 页起点坐标表与 `scrollToPageStart` 平滑定位（按钮路径 `viaButton:true` 显式定位、`shiftCurrent` 平移后定位并重置 `prevArmed`）；② `infiniteScroll=false` 输入页码跳转无响应——新建 `pagination-jump.js` 常驻无条件挂载的 `submit` 委托原生导航（`data-jump-handled` 标记让位互斥）。详见 `08-sessions/26-1219/004-分页按钮视口定位与跳转兜底修复.md`
 - 修复双向无限滚动分页控件系列缺陷（双向冷窗/输入脏态/±1 语义/骨架迁常驻 CSS）+ 开关关闭时分页条排版，CDP 两态实测通过。详见 `08-sessions/26-1219/003-无限滚动分页修复与开关排版验证.md`
