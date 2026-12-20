@@ -47,6 +47,10 @@
 | 条目 | 中文名 | 英文名 | 分类 |
 |---|---|---|---|
 | glossary.md | 术语对照 | Glossary | glossary |
+| concepts/infinite-scroll-directional-cooldown-and-page-step.md | 方向互斥冷窗与页码 ±1 语义 | Directional Cooldown Windows and Page ±1 Step Semantics | concepts |
+| concepts/infinite-scroll-page-start-anchoring-and-switch-independent-jump-fallback.md | 按钮换页语义的页起点锚点定位与开关无关的跳转兜底 | Page-Start Anchoring for Button Semantics and Switch-Independent Jump Fallback | concepts |
+| technologies/swup-v4-link-interception-and-data-no-swup.md | swup v4 链接拦截机制与 data-no-swup | swup v4 Link Interception and data-no-swup | technologies |
 | concepts/mobile-scroll-chain-stall-under-fixed-overlay.md | 固定浮层下的移动端触摸滚动链间歇冻结 | Touch Scroll Chain Stall under Fixed Overlays | concepts |
 | technologies/css-compositing-layer-hints.md | CSS 合成层提示 | CSS Compositing Layer Hints | technologies |
 | technologies/css-overscroll-behavior.md | CSS 溢出滚动行为 | CSS Overscroll Behavior | technologies |
+| technologies/hugo-v0.168-template-layout.md | Hugo v0.168 模板目录规范 | Hugo Template Layout Spec (v0.168) | technologies |

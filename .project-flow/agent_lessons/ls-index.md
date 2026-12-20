@@ -17,7 +17,8 @@
 
 | 编号 | 文件 | 症状关键词 | 标签 | 适用场景 | 状态 | 最后验证 |
 |---|---|---|---|---|---|---|
-| LESSON-0001 | `26-1123-数字开头锚点id选择器陷阱.md` | 数字开头锚点 id 使 querySelector 抛异常、中断 rewire 链 | #toc #css #querySelector #锚点 | toc 校验 / 第三方内容 id 场景 | 已验证 | 2026-12-16 |
+| LESSON-0017 | `26-1219-分页交互常驻兜底与视口锚点定位.md` | 无限滚动下点击上下页 URL 正常增减但视口不滚动到目标页（已叠加载仅平移页码/未叠加载按手势坐标保持）；关闭 infiniteScroll 后输入页码点跳转按钮无响应（跳转接管写在按开关条件加载的 infinite.js 内，开关关闭模块不存在，而无 action 的原生 form 提交原地刷新）；修复= pageStarts 页起点坐标表+scrollToPageStart 平滑定位（按钮路径 viaButton:true 跳过锚点补偿、shiftCurrent 平移后定位并重置 prevArmed 防滑过触发区连追加载）+ 新建 pagination-jump.js 常驻无条件挂载的 submit 委托原生导航（infinite.js 接管时打 data-jump-handled 标记兜底让位防双处理） | #infinite-scroll #pagination #anchor #viewport #progressive-enhancement #conditional-loading #fallback | 手势与按钮共用加载实现需显式区分行为 / 功能开关条件加载下需常驻兜底的表单接管 / 改开关类功能后 git diff 复核配置残留 | 已验证 | 2026-12-19 |
+| LESSON-0016 | `26-1219-无限滚动分页按钮swup竞争与双向冷窗.md` | 上一页/下一页页码跨档乱跳、加载上一页后滚动补偿自动连退多页、输入页码跳转按钮无响应、关闭无限滚动后同一分页条排版崩溃；四层叠加：swup v4 委托不查 defaultPrevented 致双加载 + 单向冷窗/未解除顶部触发臂 + 输入脏态被异步回写 + ±1 语义与手势远端指针混用；另分页条骨架落在按开关打包的 infinite.css 致关闭即排版崩溃；修复= data-no-swup+stopPropagation 双保险、双向冷窗+prevArmed 解除、输入脏态+jumpPending、按 data-page-urls 做页码±1 并用 stackedPages 已叠仅平移、骨架迁入始终打包的 responsive.css 且变量用使用处 fallback | #swup #infinite-scroll #pagination #event #cooldown #overflow-css | swup SPA 下就地交互被抢（先查 data-no-swup）/ 无限滚动分页疑难 / 功能 CSS 按开关打包导致排版崩溃 | 已验证 | 2026-12-19 |
 | LESSON-0002 | `26-1124-header常驻数据运行时生成.md` | header 常驻下分享链接/标题写死，换页后陈旧 | #swup #header #share #has-article | header 常驻 + 页上下文数据 | 已验证 | 2026-12-16 |
 | LESSON-0003 | `26-1125-swup容器内静态脚本不执行.md` | 容器内静态 script/link 被丢弃、内嵌脚本不执行 | #swup #spa #katex #mermaid | 公式/图表按需加载 | 已验证 | 2026-12-16 |
 | LESSON-0004 | `26-1125-无限滚动残留实例与存活断言.md` | 无限滚动残留实例、换页后重复请求 | #swup #infinite-scroll #isConnected | 双向无限滚动 / SPA 换页 | 已验证 | 2026-12-16 |
