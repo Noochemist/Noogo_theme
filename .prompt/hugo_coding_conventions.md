@@ -118,7 +118,8 @@ layouts/
 - `langs.Language` 点语法访问自定义字段报错；用 `[languages.xx.params]` + `site.Language.Params.shortLabel | default label` 读取。
 
 ### 7.4 Hugo 环境与安全（v0.168+）
-- 符号链接引用主题时，主题跨目录资源需在站点 `hugo.toml` `[security] node.permissions.allowread` 放行（如 `'../node_modules'`），否则 `js.Build` 报 not allowed。
+- `js.Build` 打包 npm 依赖（swup / KaTeX / Mermaid 等）只从站点工作目录向上查找 `node_modules`；依赖必须装在**站点根**（`hugo.toml` 同级，`HugoMedia/exampleSite/package.json` 为声明来源），主题目录内的 `node_modules` 不被解析。
+- 默认 `[security] node.permissions.allowread = ['.']` 已覆盖站点根 node_modules，无需放行；仅当 node_modules 位于站点工作目录之外（如符号链接指向的主题目录）时，才需在站点 `hugo.toml` 放行 `'../node_modules'`，否则 `js.Build` 报 not allowed。
 
 ### 7.5 锚点跳转偏移（scroll-margin-top 一劳永逸）
 - 首选 CSS：`main [id] { scroll-margin-top: calc(var(--navbar-height,3.25rem) + 1rem) }`，原生 hash / `scrollIntoView` 均遵守。

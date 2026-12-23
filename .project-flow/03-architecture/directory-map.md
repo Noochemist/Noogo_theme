@@ -1,18 +1,17 @@
 # 代码目录结构
 
-> 更新于：2026-12-21
+> 更新于：2026-12-23
 
 ```text
 <project-root>/            # Noogo_theme（开发仓库）
   HugoMedia/               # 主题本体（git subtree 发布源，独立同名仓库）
     archetypes/            # 内容模板
     assets/                # css / icons / images / js
-    exampleSite/           # 示例站点
+    exampleSite/           # 示例站点（含 package.json：构建脚本 + npm 依赖声明）
     i18n/                  # 多语言文案
     layouts/               # Hugo 模板
     static/                # 静态资源
     hugo.toml              # 主题配置
-    package.json           # 构建脚本（npm run build）
     pagefind.yml           # 搜索索引配置
     README.md              # 用户文档
     LICENCE.md             # MIT 许可证
@@ -30,7 +29,7 @@
 - `.project-flow/`：项目管理文档，含规划（`01-planning`）、设计（`02-design`）、架构（`03-architecture`）、开发（`04-development`）、决策（`05-decisions`）、质量（`06-quality`）、文档（`07-documentation`）、会话（`08-sessions`）、知识（`10-knowledge`）、经验（`agent_lessons`）。
 - `HugoMedia/assets/`：主题前端资源（`css` / `icons` / `images` / `js`），随主题一起发布。
 - `HugoMedia/exampleSite/`：示例站点，用于本地预览与验证主题接线，随主题一起发布。
-- `HugoMedia/node_modules/`、`public/`、`resources/`：本地构建产物与依赖，由 `.gitignore` 排除，不随 subtree 发布。
+- `HugoMedia/exampleSite/node_modules/`、`public/`、`resources/`：本地构建产物与依赖，由 `.gitignore` 排除，不随 subtree 发布。
 
 ## 发布边界
 

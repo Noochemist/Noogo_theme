@@ -1,6 +1,6 @@
 # 系统总体架构
 
-> 更新于：2026-12-21
+> 更新于：2026-12-23
 
 ## 架构概览
 
@@ -13,12 +13,11 @@ Noogo_theme（开发仓库 / dev repo）
 ├── HugoMedia/              ← 主题本体（subtree 发布源，唯一发布目录）
 │   ├── archetypes/         内容模板
 │   ├── assets/             css / icons / images / js
-│   ├── exampleSite/        示例站点
+│   ├── exampleSite/        示例站点（含 package.json：构建脚本 + npm 依赖声明）
 │   ├── i18n/               多语言文案
 │   ├── layouts/            Hugo 模板
 │   ├── static/             静态资源
 │   ├── hugo.toml           主题配置
-│   ├── package.json        构建脚本
 │   ├── pagefind.yml        搜索索引配置
 │   ├── README.md           用户文档
 │   └── LICENCE.md          MIT 许可证

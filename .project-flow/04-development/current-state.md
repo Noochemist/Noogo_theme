@@ -1,6 +1,6 @@
 # 当前项目状态
 
-> 更新于：2026-12-20
+> 更新于：2026-12-23
 
 ## 概览
 
@@ -20,6 +20,8 @@
 - 测试总体方案未定（`tests.bak/`、`docs.bak/` 维持备份，暂不采纳）
 
 ## 最近完成
+
+- npm 依赖安装目录迁移：从主题根 `HugoMedia/` 迁至站点根（`exampleSite/` 及用户实际网站根）。`HugoMedia/package.json` 与 `package-lock.json` 删除，依赖清单与 `build`/`dev`/`search` 脚本迁入 `HugoMedia/exampleSite/package.json`（脚本去掉 `cd exampleSite` 前缀、删除 test 命令）；`exampleSite/hugo.toml` 的 `allowread` 收敛为 `['.']`；主题 `hugo.toml` 安全注释、README 安装/快速开始/搜索章节、架构与编码约定同步更新；`pagefind.yml` 位置不变。详见 `08-sessions/26-1223/002-npm依赖目录迁移与归档.md`
 
 - 修复无限滚动分页两处剩余交互缺陷：① 上滑加载下一页后新页有时被钉到页底——`loadNext` 收尾 `finishPull({ soft: true })` 交回落动画自然归零，动画每帧 `keepPinned` 把视口钉到文档底部，新增内容就位文档变高后视口被钉到「新文档底部」；修复为硬收拢 `finishPull()` 取消动画、空白区归零，新页始终从开头出现。② 上下页按钮换页后页首被顶部悬浮导航栏遮挡——`scrollToPageStart` 直接用 `pageStarts` 文档绝对坐标滚动未预留顶栏高度；新增 `stickyHeaderOffset()`（实测 `[data-floating-nav]` 盒高 + 1rem）并在滚动目标中减去，首卡落在顶栏下方。详见 `08-sessions/26-1220/002-上滑加载新页位置漂移与页首被顶栏遮挡修复.md`
 - 修复无限滚动分页跳转最后一处视觉小瑕疵：输入页码点「跳转」时输入框数字先蹦回当前页再变目标页（`bindJump` 的 `input.blur` 无条件 `refreshControls` 回写所致）——blur 检测到 `jumpIntended` 跳转意图即跳过控件刷新、交由 go() 一次性落定。详见 `08-sessions/26-1220/001-分页跳转输入框视觉闪跳修复与归档.md`

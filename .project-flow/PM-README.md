@@ -32,9 +32,9 @@
 
 ### Hugo 主题站点（HugoMedia/）
 
-- 开发预览：`npm run dev`（等价 `cd HugoMedia/exampleSite && hugo server --disableFastRender`）
-- 构建发布：`npm run build`（等价 `cd HugoMedia/exampleSite && hugo --minify` + `npx pagefind` 生成搜索索引）
-- 前端依赖：`swup`（v4）+ `@swup/preload-plugin` + `@swup/scroll-plugin`、`katex`、`mermaid`，由 npm 安装；构建后产物经 Hugo Pipes 指纹化。
+- 开发预览：在 `HugoMedia/exampleSite` 目录执行 `npm run dev`（等价 `hugo server --disableFastRender`）
+- 构建发布：在 `HugoMedia/exampleSite` 目录执行 `npm run build`（等价 `hugo --minify` + `npx pagefind` 生成搜索索引）
+- 前端依赖：`swup`（v4）+ `@swup/preload-plugin` + `@swup/scroll-plugin`、`katex`、`mermaid`、`pagefind`（devDependency），由 `HugoMedia/exampleSite/package.json` 声明、安装于 `exampleSite/node_modules`；构建后产物经 Hugo Pipes 指纹化。
 
 ### 后端/工具运行约定（自 AGENTS.md §3.4 迁移保留）
 

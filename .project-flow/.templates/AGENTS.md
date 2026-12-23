@@ -113,7 +113,8 @@
 
 - 写入顺序：先创建任务归档文件，再回复用户；不允许“结束后补写”或“下一次任务一起写”。
 - 一次独立任务 = 一个 Markdown 文件，放在 `.project-flow/08-sessions/YY-MMDD/` 日期目录下（`YY-MMDD` 为任务发生日期）。若该日期目录不存在，必须先创建新日期目录再写入，不得沿用以往日期的目录归档当日任务。
-- 文件结构（frontmatter、正文标题、固定小节）与填写方式以模板 `.project-flow/.templates/08-sessions/YY-MMDD-session.md` 为准，本文件不再重复描述。
+- 文件结构（frontmatter、正文标题、固定小节）与填写方式以模板 `.project-flow/08-sessions/YY-MMDD-session.md` 为准，本文件不再重复描述。
+- 模板中只有两类非正文内容：`{{...}}` 占位符（替换为实际内容）与 `<!-- ... -->` 注释（填写说明，归档时删除）。归档正文中不得残留任何 `{{...}}`、`<!-- ... -->` 或 `>` 引导性文字。
 - 每次任务新建文件，不再使用「轮次」二级标题，不得向已有归档文件追加内容。
 - 「改动文件」小节**只列本任务直接相关的业务文件**；**禁止**列入会话归档文件本身（当前任务 Markdown、`ss-index.md` 及会话模板），无论新增还是仅归档。本任务除归档外没有其他文件改动时，该小节写「无」。
 - 新任务归档后在 `.project-flow/08-sessions/ss-index.md` 中更新当日目录的文件数；登记动作本身不写入「改动文件」。
@@ -170,5 +171,5 @@
 - `.project-flow/.templates/AGENTS.md` — 本文件模板
 - `.project-flow/.templates/agent_lessons/_template.md` — 单条疑难经验模板
 - `.project-flow/.templates/agent_lessons/ls-index.md` — 经验索引模板
-- `.project-flow/.templates/08-sessions/YY-MMDD-session.md` — 会话归档模板
+- `.project-flow/08-sessions/YY-MMDD-session.md` — 会话归档模板
 - `.project-flow/.templates/directory.md` — `.project-flow/` 目录结构唯一来源
