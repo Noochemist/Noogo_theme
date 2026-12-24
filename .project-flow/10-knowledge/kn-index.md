@@ -27,7 +27,7 @@
 
 # 知识库索引
 
-> 更新于：2026-12-19
+> 更新于：2026-12-24
 
 > 对话中产生的技术原理与术语记录于此，均给出中英文名称。
 
@@ -54,3 +54,5 @@
 | technologies/css-compositing-layer-hints.md | CSS 合成层提示 | CSS Compositing Layer Hints | technologies |
 | technologies/css-overscroll-behavior.md | CSS 溢出滚动行为 | CSS Overscroll Behavior | technologies |
 | technologies/hugo-v0.168-template-layout.md | Hugo v0.168 模板目录规范 | Hugo Template Layout Spec (v0.168) | technologies |
+| technologies/hugo-sites-matrix-module-mount.md | Hugo 站点矩阵与模块挂载语言映射 | Hugo Sites Matrix and Module Mount Language Mapping | technologies |
+| technologies/hugo-deprecated-api-migration.md | Hugo 弃用 API 迁移（LanguageCode / Sites） | Hugo Deprecated API Migration (LanguageCode / Sites) | technologies |
