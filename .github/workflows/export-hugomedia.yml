@@ -1,0 +1,69 @@
+# ============================================================
+# 工作流名称：Export HugoMedia
+# 功能：当 HugoMedia 目录有更新时，将其作为子树推送到独立仓库，
+#      并通知主站仓库触发重新部署
+# ============================================================
+
+name: Export HugoMedia
+
+# ---------- 触发条件 ----------
+on:
+  push:
+    branches:
+      - main                # 仅 main 分支的推送触发
+    paths:
+      - 'HugoMedia/**'      # 仅当 HugoMedia/ 目录（含子目录）文件变化时触发
+  workflow_dispatch:        # 允许手动触发；此处留空表示无需输入参数
+                            # 若需手动输入参数，可在此处添加 inputs: 配置
+
+# ---------- 权限设置 ----------
+permissions:
+  contents: read            # 最小权限原则：工作流本身只需只读权限
+                            # 写入操作通过下方 PAT 令牌在 URL 中鉴权完成
+
+# ---------- 并发控制 ----------
+concurrency:
+  group: export-hugomedia   # 并发组名，同组任务排队执行
+  cancel-in-progress: false # false = 不取消正在运行的任务，保证推送顺序完整
+
+# ---------- 作业定义 ----------
+jobs:
+  export:                   # 作业 ID，同一 workflow 内需唯一，可自定义命名
+    runs-on: ubuntu-latest  # 运行环境：最新的 Ubuntu 虚拟机
+
+    steps:
+      # ---------- 步骤 1：检出代码 ----------
+      - name: Checkout Noogo_theme
+        uses: actions/checkout@v4   # 调用官方 checkout Action，相当于 git clone
+        with:
+          fetch-depth: 0            # 拉取完整提交历史，subtree 操作必需
+
+      # ---------- 步骤 2：配置 Git 身份 ----------
+      - name: Setup Git identity
+        run: |                      # | 表示多行字符串，保留换行，逐行执行命令
+          git config user.name "github-actions[bot]"
+          git config user.email \
+            "41898282+github-actions[bot]@users.noreply.github.com"
+                                    # 41898282 是 GitHub 机器人账号的固定用户 ID，
+                                    # 对所有仓库通用，不会变化
+
+      # ---------- 步骤 3：推送子树到目标仓库 ----------
+      - name: Push HugoMedia subtree
+        env:
+          TOKEN: ${{ secrets.TOKEN_GH_PAGES_AUTO }}
+                                  # 将加密密钥赋给环境变量 TOKEN，避免在命令中直接暴露
+        run: |
+          git subtree push \
+            --prefix=HugoMedia \
+            "https://x-access-token:${TOKEN}@github.com/Noochemist/HugoMedia.git" \
+            main
+                                  # ${TOKEN} 引用上方 env 中定义的变量，
+                                  # 值等同于 secrets.TOKEN_GH_PAGES_AUTO
+
+      # ---------- 步骤 4：通知主站仓库 ----------
+      - name: Notify NooChemist
+        uses: peter-evans/repository-dispatch@v3
+        with:
+          token: ${{ secrets.TOKEN_GH_PAGES_AUTO }}
+          repository: Noochemist/NooChemist
+          event-type: theme-updated   # 自定义事件名，主站需监听此事件才能响应
