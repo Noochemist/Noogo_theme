@@ -1,6 +1,6 @@
 # 当前项目状态
 
-> 更新于：2026-12-23
+> 更新于：2026-12-26
 
 ## 概览
 
@@ -21,6 +21,10 @@
 
 ## 最近完成
 
+- pin_all 全语言置顶徽标与 pin 本语言置顶徽标视觉区分 + 术语表清理：pin_all 徽标背景改紫色（#8B5CF6 75% 透明）与 pin 品牌红区分，`pin-value.html` 新增 `all` 字段、`card-xhs.html` 追加 `xhs-pin--all` 修饰类、`xhs.css` 新增紫色背景规则；`glossary.md` 删除项目自造术语（置顶/pin/pin_all 等 8 条）、仅保留公共与技术术语、新增「徽标/Badge」。详见 `08-sessions/26-1226/007-pin_all置顶徽标视觉区分与术语表清理.md`
+- 修复 `pin` / `pin_all` 置顶排序失效：Hugo `sort` 对 dict 键名 `value` 静默忽略导致置顶段不排序，`list-pages.html` 置顶段排序键由 `value` 改为 `v`；归档 change 与主规格补入「pin 与 pin_all 共同排序不分层」场景（pin 2、pin_all 3、pin 5 → 2/3/5），示例站中文首页三篇置顶文章按 2/3/5 顺序渲染验证通过。详见 `08-sessions/26-1226/006-pin与pin_all共同排序修复.md`
+- m00-04 追加 `pin_all` 跨语言置顶 + 配置注释风格修正：新增 `content/pin-value.html` 统一计算有效置顶值（`pin_all` 经 `.AllTranslations` 使各语言关联文章一并置顶，值语义同 `pin`、越小越靠前，有效值取本页 `pin` 与各语言关联文章 `pin_all` 的最小值），列表页排序与卡片徽标共用该 partial、复用 `pinned` i18n 键；`hugo.toml` / `exampleSite/hugo.toml` 的 `requireFrontMatter` 移至 `[params.features]` 最顶端并改为行尾注释，`pin` / `pin_all` 示例由 Toml 格式改为 YAML 格式。构建通过、六语言关联文章置顶实测通过。详见 `08-sessions/26-1226/003-追加pin_all跨语言置顶与配置注释风格修正.md`
+- m00-04 change 归档 + 置顶徽标 i18n 细化：文章置顶（`pin`，值越小排序越靠前，声明者整体排前并展示卡片右上角徽标）+ 强制 front matter（`requireFrontMatter`，为 true 时列表页与 RSS 忽略无 front matter 文章）；置顶徽标仅保留 Lucide `pin` 图标（无文字）、半透明品牌色背景，可读文本 aria-label / title 经 i18n 键 `pinned` 提供（zh-hans/zh-lit/en/ja/ko/vi 六语言齐全）。详见 `08-sessions/26-1225/001-propose-apply-archive-m00-04-article-pin-require-frontmatter.md` 与 `08-sessions/26-1226/002-置顶徽标i18n化与m00-04重新apply.md`
 - npm 依赖安装目录迁移：从主题根 `HugoMedia/` 迁至站点根（`exampleSite/` 及用户实际网站根）。`HugoMedia/package.json` 与 `package-lock.json` 删除，依赖清单与 `build`/`dev`/`search` 脚本迁入 `HugoMedia/exampleSite/package.json`（脚本去掉 `cd exampleSite` 前缀、删除 test 命令）；`exampleSite/hugo.toml` 的 `allowread` 收敛为 `['.']`；主题 `hugo.toml` 安全注释、README 安装/快速开始/搜索章节、架构与编码约定同步更新；`pagefind.yml` 位置不变。详见 `08-sessions/26-1223/002-npm依赖目录迁移与归档.md`
 
 - 修复无限滚动分页两处剩余交互缺陷：① 上滑加载下一页后新页有时被钉到页底——`loadNext` 收尾 `finishPull({ soft: true })` 交回落动画自然归零，动画每帧 `keepPinned` 把视口钉到文档底部，新增内容就位文档变高后视口被钉到「新文档底部」；修复为硬收拢 `finishPull()` 取消动画、空白区归零，新页始终从开头出现。② 上下页按钮换页后页首被顶部悬浮导航栏遮挡——`scrollToPageStart` 直接用 `pageStarts` 文档绝对坐标滚动未预留顶栏高度；新增 `stickyHeaderOffset()`（实测 `[data-floating-nav]` 盒高 + 1rem）并在滚动目标中减去，首卡落在顶栏下方。详见 `08-sessions/26-1220/002-上滑加载新页位置漂移与页首被顶栏遮挡修复.md`
