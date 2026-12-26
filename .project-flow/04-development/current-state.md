@@ -21,6 +21,7 @@
 
 ## 最近完成
 
+- 修复视图切换后切语言列表布局闪烁：语言切换为整页导航触发整页刷新，而 `data-view`（网格/列表）是纯客户端状态、服务端不直出，仅由 `view-toggle.js` 在 `DOMContentLoaded` 后恢复，导致首帧先按默认网格（卡片）渲染再切回列表形成 FOUC 闪烁；在 `head.html` 的 `<head>` 中、viewport meta 之后插入同步内联脚本，早于首帧渲染从 `localStorage`（键 `hugomedia-view`）恢复 `data-view`。构建通过、输出 HTML 的 `<head>` 内联脚本位于 CSS 之前验证通过。详见 `08-sessions/26-1226/008-视图切换语言后列表布局闪烁修复.md` 与 `04-development/fix/2026-12-26-视图切换语言后列表布局闪烁修复.md`
 - pin_all 全语言置顶徽标与 pin 本语言置顶徽标视觉区分 + 术语表清理：pin_all 徽标背景改紫色（#8B5CF6 75% 透明）与 pin 品牌红区分，`pin-value.html` 新增 `all` 字段、`card-xhs.html` 追加 `xhs-pin--all` 修饰类、`xhs.css` 新增紫色背景规则；`glossary.md` 删除项目自造术语（置顶/pin/pin_all 等 8 条）、仅保留公共与技术术语、新增「徽标/Badge」。详见 `08-sessions/26-1226/007-pin_all置顶徽标视觉区分与术语表清理.md`
 - 修复 `pin` / `pin_all` 置顶排序失效：Hugo `sort` 对 dict 键名 `value` 静默忽略导致置顶段不排序，`list-pages.html` 置顶段排序键由 `value` 改为 `v`；归档 change 与主规格补入「pin 与 pin_all 共同排序不分层」场景（pin 2、pin_all 3、pin 5 → 2/3/5），示例站中文首页三篇置顶文章按 2/3/5 顺序渲染验证通过。详见 `08-sessions/26-1226/006-pin与pin_all共同排序修复.md`
 - m00-04 追加 `pin_all` 跨语言置顶 + 配置注释风格修正：新增 `content/pin-value.html` 统一计算有效置顶值（`pin_all` 经 `.AllTranslations` 使各语言关联文章一并置顶，值语义同 `pin`、越小越靠前，有效值取本页 `pin` 与各语言关联文章 `pin_all` 的最小值），列表页排序与卡片徽标共用该 partial、复用 `pinned` i18n 键；`hugo.toml` / `exampleSite/hugo.toml` 的 `requireFrontMatter` 移至 `[params.features]` 最顶端并改为行尾注释，`pin` / `pin_all` 示例由 Toml 格式改为 YAML 格式。构建通过、六语言关联文章置顶实测通过。详见 `08-sessions/26-1226/003-追加pin_all跨语言置顶与配置注释风格修正.md`
