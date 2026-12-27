@@ -7,7 +7,7 @@
 
 ## 2. 共享预处理 partial
 
-- [x] 2.1 新增 `HugoMedia/layouts/_partials/content/has-front-matter.html`，用 `os.ReadFile .File.Filename` + `trim` 后前缀判断 `---` / `+++` / `{` 判定是否有 front matter，读取失败返回 true（保守兜底）；验证：构建通过，且对临时无 front matter 文章返回 false
+- [x] 2.1 新增 `HugoMedia/layouts/_partials/content/has-front-matter.html`，以 `.Params.title` 非空判定是否有 front matter（零 I/O，天然兼容本地与模块挂载内容），未声明 title 返回 false；验证：构建通过，且对临时无 front matter 文章返回 false
 - [x] 2.2 新增 `HugoMedia/layouts/_partials/content/list-pages.html`，接收页集，先按 `requireFrontMatter` 开关过滤（复用 2.1），再按 `content/pin-value.html`（见 2.3）拆分置顶/普通段，置顶段按有效置顶值升序后与普通段拼接返回；验证：构建通过
 - [x] 2.3 新增 `HugoMedia/layouts/_partials/content/pin-value.html`，返回 dict{pinned, value}：`pinned` = 本页声明 `pin` 或本页/任一语言关联文章声明 `pin_all`（经 `.AllTranslations`）；`value` = min(本页 pin, 本页及各语言关联文章 pin_all)；验证：构建通过
 

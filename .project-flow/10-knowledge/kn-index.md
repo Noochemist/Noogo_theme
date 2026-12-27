@@ -27,7 +27,7 @@
 
 # 知识库索引
 
-> 更新于：2026-12-24
+> 更新于：2026-12-27
 
 > 对话中产生的技术原理与术语记录于此，均给出中英文名称。
 
@@ -56,3 +56,4 @@
 | technologies/hugo-v0.168-template-layout.md | Hugo v0.168 模板目录规范 | Hugo Template Layout Spec (v0.168) | technologies |
 | technologies/hugo-sites-matrix-module-mount.md | Hugo 站点矩阵与模块挂载语言映射 | Hugo Sites Matrix and Module Mount Language Mapping | technologies |
 | technologies/hugo-deprecated-api-migration.md | Hugo 弃用 API 迁移（LanguageCode / Sites） | Hugo Deprecated API Migration (LanguageCode / Sites) | technologies |
+| technologies/hugo-front-matter-detection-and-cascade.md | Hugo front matter 检测与 cascade 相互作用 | Hugo Front Matter Detection and the Cascade Mechanism | technologies |

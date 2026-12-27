@@ -34,13 +34,14 @@
 - 方案 B（备选）：`sort $pages "Params.pin" "asc"` 直接对全体排序。
   - 否决理由：`sort` 对嵌套键路径与「缺失 pin 的页面混排」语义不直观，且需要额外处理缺省页；拆分 + 有效值计算更可控。
 
-**决策 3：front matter 检测用 `os.ReadFile` 读原始文件，检查首段前缀，独立为 `content/has-front-matter.html`。**
+**决策 3：front matter 检测以「是否声明 `title`」为准，独立为 `content/has-front-matter.html`。**
 
-- 用 `os.ReadFile .File.Filename` 取原始内容，`trim` 掉首部空白后判断前缀：`---`（YAML）、`+++`（TOML）、`{`（JSON）；命中即视为「有 front matter」。
-  - 理由：模板层没有暴露「是否有 front matter」的字段，`.Params` 无法区分「无 front matter」与「空 front matter 块」（且 cascade 等可能注入默认值造成误判）；读原始文件是最精确的判定。
-- 方案 B（备选）：用 `with .Params` 或 `.Params` 非空判定。
-  - 否决理由：无法区分「无 front matter」与「空 front matter 块」，精度不足。
-- 读取失败（`.File` 缺失或文件不可读）时按「有 front matter」处理（不误删文章），保守兜底。
+- 用 `.Params.title` 非空判定（`with .Params.title` 命中即视为「有 front matter」），返回布尔值；零 I/O（`.Params` 是页面已解析进内存的属性），无需读源文件，天然兼容本地与模块挂载内容。
+  - 理由：读原始文件可精确且不受 cascade 影响，但每文件至少一次 I/O；读 `.Params.title` 零 I/O，但 `title` 理论上可被 `cascade.params.title` 注入——「不同文章级联同一标题」实际几乎不存在，故接受此风险。
+  - 注意：不可用 `.Title`——无 title 时 Hugo 以文件名兜底生成 `.Title`、恒非空，无法用于判定。
+- 方案 B（备选）：读原始文件（`os.ReadFile` 检查首段前缀 `---` / `+++` / `{`）。
+  - 否决理由：每文件至少一次 I/O；`title` 被 cascade 注入的极低概率风险可接受，故取零 I/O 的 `.Params.title` 判定。
+- 调用方（`list-pages.html`）直接 `partial` 调用（无 I/O，无需 `partialCached` 缓存）。
 
 **决策 4：置顶徽标用内联开源 SVG（Lucide `pin`，MIT）+ 文字「pinned」，绝对定位于 `.xhs-card` 右上角。**
 
@@ -56,7 +57,7 @@
 
 ## Risks / Trade-offs
 
-- [风险] `os.ReadFile` 会读取每个内容文件的全文，构建期有额外 I/O → 缓解：一次性构建成本，Hugo 构建过程本身已读取内容文件，开销可接受；读取失败按「有 front matter」兜底，不误删文章。
-- [风险] 若内容文件位于项目目录之外（如第三方 Hugo 模块提供的内容），`os.ReadFile` 可能读不到 → 缓解：兜底为「有 front matter」，不误删；本主题内容均在站点项目目录内。
+- [风险] `title` 理论上可被 `cascade.params.title` 注入，使无 title 页面伪装成「含 front matter」→ 接受：不同文章级联同一标题的场景几乎不存在，故不做防护。
+- [取舍] 判定仅以 `title` 字段为准，未声明 title 的页面（如仅声明 `date`）会被过滤 → 说明：这正是 `requireFrontMatter` 的预期语义（声明 front matter 即应声明 title）。
 - [风险] `.xhs-card` 加 `position: relative` 可能影响现有绝对定位元素 → 缓解：当前卡片内无其他绝对定位元素，改动无回归。
 - [取舍] 无 front matter 的文章仅从列表与 RSS 中忽略，页面本身仍会被 Hugo 构建、可通过直接 URL 访问 → 说明：要「完全不构建」需在每页 front matter 写 `_build` 或引入构建级拦截，超出本次范围（见 Non-Goals）。

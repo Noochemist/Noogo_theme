@@ -1,6 +1,6 @@
 # 当前项目状态
 
-> 更新于：2026-12-26
+> 更新于：2026-12-27
 
 ## 概览
 
@@ -21,6 +21,8 @@
 
 ## 最近完成
 
+- requireFrontMatter 判定改按 title 字段：`has-front-matter.html` 由读原始文件（`os.ReadFile .File.Path` 判 front matter 块）改为 `.Params.title` 非空判定（零 I/O、无需读文件），`list-pages.html` 由 `partialCached` 改回普通 `partial`；「读文章精确但需 I/O vs 读标题零 I/O 但理论可被 cascade 注入 title」的取舍已写入代码注释，接受 cascade 风险。构建通过，临时造样验证仅含 date 无 title 的文章在列表与 RSS 均被过滤、含 title 文章保留。详见 `08-sessions/26-1227/001-requireFrontMatter改按title判定.md`
+- 修复模块挂载文章不受 `requireFrontMatter` 过滤：`has-front-matter.html` 读取路径由 `.File.Filename` 改为 `.File.Path`（挂载相对路径，项目根外挂载内容上 `os.ReadFile` 对绝对路径静默读空、被兜底为「有 front matter」故过滤失效），并仅取前 64 字符（`strings.Substr $raw 0 64`）；`list-pages.html` 改以 `.File.Path` 为键的 `partialCached` 跨列表只读一次。构建通过，临时造样验证无 front matter 文章在 RSS 与分节列表均被过滤。详见 `08-sessions/26-1226/009-挂载文章requireFrontMatter过滤失效修复.md` 与 `04-development/fix/2026-12-26-挂载文章requireFrontMatter过滤失效.md`
 - 修复视图切换后切语言列表布局闪烁：语言切换为整页导航触发整页刷新，而 `data-view`（网格/列表）是纯客户端状态、服务端不直出，仅由 `view-toggle.js` 在 `DOMContentLoaded` 后恢复，导致首帧先按默认网格（卡片）渲染再切回列表形成 FOUC 闪烁；在 `head.html` 的 `<head>` 中、viewport meta 之后插入同步内联脚本，早于首帧渲染从 `localStorage`（键 `hugomedia-view`）恢复 `data-view`。构建通过、输出 HTML 的 `<head>` 内联脚本位于 CSS 之前验证通过。详见 `08-sessions/26-1226/008-视图切换语言后列表布局闪烁修复.md` 与 `04-development/fix/2026-12-26-视图切换语言后列表布局闪烁修复.md`
 - pin_all 全语言置顶徽标与 pin 本语言置顶徽标视觉区分 + 术语表清理：pin_all 徽标背景改紫色（#8B5CF6 75% 透明）与 pin 品牌红区分，`pin-value.html` 新增 `all` 字段、`card-xhs.html` 追加 `xhs-pin--all` 修饰类、`xhs.css` 新增紫色背景规则；`glossary.md` 删除项目自造术语（置顶/pin/pin_all 等 8 条）、仅保留公共与技术术语、新增「徽标/Badge」。详见 `08-sessions/26-1226/007-pin_all置顶徽标视觉区分与术语表清理.md`
 - 修复 `pin` / `pin_all` 置顶排序失效：Hugo `sort` 对 dict 键名 `value` 静默忽略导致置顶段不排序，`list-pages.html` 置顶段排序键由 `value` 改为 `v`；归档 change 与主规格补入「pin 与 pin_all 共同排序不分层」场景（pin 2、pin_all 3、pin 5 → 2/3/5），示例站中文首页三篇置顶文章按 2/3/5 顺序渲染验证通过。详见 `08-sessions/26-1226/006-pin与pin_all共同排序修复.md`

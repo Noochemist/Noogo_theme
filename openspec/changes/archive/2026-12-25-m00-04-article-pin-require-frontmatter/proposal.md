@@ -40,4 +40,4 @@
   - `HugoMedia/assets/css/styles/xhs.css`（新增 pinned 徽标样式）
   - `HugoMedia/layouts/home.rss.xml`、`section.rss.xml`、`taxonomy.rss.xml`、`term.rss.xml`（RSS 过滤）
 - 行为：`pin` / `pin_all` 未声明时列表顺序不变（无回归）；`requireFrontMatter = false`（默认）时列表与 RSS 行为不变（无回归）。
-- 依赖：`os.ReadFile`（Hugo 内建）用于 front matter 检测；`sort`（Hugo 内建）用于置顶排序，`.AllTranslations` 用于 `pin_all` 跨语言关联；Lucide `pin` 图标（MIT 许可，内联 SVG）。
+- 依赖：`.Params.title`（Hugo 内建页面属性）用于 front matter 检测；`sort`（Hugo 内建）用于置顶排序，`.AllTranslations` 用于 `pin_all` 跨语言关联；Lucide `pin` 图标（MIT 许可，内联 SVG）。

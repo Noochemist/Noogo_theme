@@ -1,6 +1,6 @@
 # 疑难经验索引
 
-> 更新于：2026-12-23
+> 更新于：2026-12-26
 
 > 所有疑难经验存放在 `.project-flow/agent_lessons/`，每条经验一个独立文件。
 > 文件名即检索入口：`YY-MMDD-疑难经验名称.md`。Agent 先读本索引定位，命中后只读对应文件，不要遍历其他经验文件。
@@ -17,6 +17,7 @@
 
 | 编号 | 文件 | 症状关键词 | 标签 | 适用场景 | 状态 | 最后验证 |
 |---|---|---|---|---|---|---|
+| LESSON-0019 | `26-1226-挂载内容osReadFile路径与Substr截断.md` | `os.ReadFile .File.Filename` 读挂载文章静默返回空致 front matter 过滤失效（须用 `.File.Path` 挂载相对路径）；模板截断 `strings.First` 不存在、`slicestr` 短串越界报 `slice bounds out of range`（须用宽容的 `strings.Substr STRING START LENGTH`） | #hugo #module-mounts #os.ReadFile #File.Path #strings #template | Hugo 模板 `os.ReadFile` 读内容源文件 / 模块挂载外部内容 / 模板按前缀截断字符串 | 已验证 | 2026-12-26 |
 | LESSON-0018 | `26-1223-node_modules站点根与jsBuild查找.md` | Hugo js.Build 打包 npm 依赖报 cannot resolve swup / not allowed（依赖装在主题目录而非站点根，向上查找够不到）；allowread `'../node_modules'` 仅在符号链接场景生效 | #hugo #js-build #node_modules #npm #allowread #security | Hugo js.Build 打包 npm 依赖 / 依赖装主题目录或工作目录之外 / submodule 引入主题 | 已验证 | 2026-12-23 |
 | LESSON-0017 | `26-1219-分页交互常驻兜底与视口锚点定位.md` | 无限滚动下点击上下页 URL 正常增减但视口不滚动到目标页（已叠加载仅平移页码/未叠加载按手势坐标保持）；关闭 infiniteScroll 后输入页码点跳转按钮无响应（跳转接管写在按开关条件加载的 infinite.js 内，开关关闭模块不存在，而无 action 的原生 form 提交原地刷新）；上滑加载下一页后新页位置随机漂移（finishPull soft 软交回落动画每帧 keepPinned 钉底，新增内容就位文档变高后被钉到新文档底部）；上下页换页后目标页首卡被顶部悬浮导航栏遮挡（scrollToPageStart 用文档绝对坐标滚动未预留顶栏高度）；修复= pageStarts 页起点坐标表+scrollToPageStart 定位（按钮路径 viaButton:true 跳过锚点补偿、shiftCurrent 平移后定位并重置 prevArmed 防滑过触发区连追加载；滚动目标减 stickyHeaderOffset 实测顶栏盒高+1rem）+ 新建 pagination-jump.js 常驻无条件挂载的 submit 委托原生导航（infinite.js 接管时打 data-jump-handled 标记兜底让位防双处理）+ loadNext 收尾改硬收拢 finishPull() 取消钉底回落动画 | #infinite-scroll #pagination #anchor #viewport #progressive-enhancement #conditional-loading #fallback #keepPinned #sticky-header #offset | 手势与按钮共用加载实现需显式区分行为 / 功能开关条件加载下需常驻兜底的表单接管 / 改开关类功能后 git diff 复核配置残留 / 加载完成后软交回落动画 keepPinned 会钉底致位置漂移 / 文档绝对坐标锚点定位需减悬浮顶栏高度 | 已验证 | 2026-12-20 |
 | LESSON-0016 | `26-1219-无限滚动分页按钮swup竞争与双向冷窗.md` | 上一页/下一页页码跨档乱跳、加载上一页后滚动补偿自动连退多页、输入页码跳转按钮无响应（一度输入框先回旧值再变目标值）、关闭无限滚动后同一分页条排版崩溃；四层叠加：swup v4 委托不查 defaultPrevented 致双加载 + 单向冷窗/未解除顶部触发臂 + 输入脏态被异步回写 + ±1 语义与手势远端指针混用；另分页条骨架落在按开关打包的 infinite.css 致关闭即排版崩溃；修复= data-no-swup+stopPropagation 双保险、双向冷窗+prevArmed 解除、输入脏态+jumpPending、blur 跳转意图跳过 refreshControls 防输入框中途回写、按 data-page-urls 做页码±1 并用 stackedPages 已叠仅平移、骨架迁入始终打包的 responsive.css 且变量用使用处 fallback | #swup #infinite-scroll #pagination #event #cooldown #overflow-css | swup SPA 下就地交互被抢（先查 data-no-swup）/ 无限滚动分页疑难 / 功能 CSS 按开关打包导致排版崩溃 | 已验证 | 2026-12-20 |

@@ -1,9 +1,11 @@
 # 重要变更索引
 
-> 更新于：2026-12-26
+> 更新于：2026-12-27
 
 | 日期 | 变更 | 类型 | 关联 |
 |---|---|---|---|
+| 2026-12-27 | requireFrontMatter 判定改按 title 字段：`has-front-matter.html` 由读原始文件（`os.ReadFile .File.Path` 判 front matter 块）改为 `.Params.title` 非空判定（零 I/O、无需读文件；取舍：读原始文件精确但需 I/O，读 title 零 I/O 但理论上可被 `cascade.params.title` 注入、「不同文章级联同一标题」实际几乎不存在故接受风险），`list-pages.html` 由 `partialCached` 改回普通 `partial`；主规格判定口径同步改 title，knowledge 结论与 12-26 fix 记录更新 | 重构 | `HugoMedia/layouts/_partials/content/has-front-matter.html`、`list-pages.html`、`openspec/specs/front-matter-required/spec.md`、`.project-flow/10-knowledge/technologies/hugo-front-matter-detection-and-cascade.md` |
+| 2026-12-26 | 修复模块挂载文章不受 `requireFrontMatter` 过滤：`has-front-matter.html` 读取路径由 `.File.Filename`（项目根外绝对路径，挂载内容上 `os.ReadFile` 静默读空、被兜底为「有 front matter」）改为 `.File.Path`（挂载相对路径，Hugo 虚拟文件系统可解析本地与挂载内容），并仅取前 64 字符（`strings.Substr $raw 0 64`）最小化处理量；`list-pages.html` 改 `partialCached`（键 `.File.Path`）跨 home / section / term / RSS 只读一次。主规格与归档 change 补入「front matter 检测兼容模块挂载内容」场景。构建通过，临时造样验证无 front matter 文章在 RSS 与分节列表均被过滤、含 front matter 文章保留 | 修复 | `HugoMedia/layouts/_partials/content/has-front-matter.html`、`list-pages.html`、`openspec/specs/front-matter-required/spec.md`、`openspec/changes/archive/2026-12-25-m00-04-article-pin-require-frontmatter/` |
 | 2026-12-26 | 修复视图切换后切语言列表布局闪烁：语言切换为整页导航（`lang-switch` 链接带 `data-no-swup`、swup `ignore` 含 `.lang-switch__item`）触发整页刷新，而 `data-view`（网格/列表）是纯客户端状态、服务端不直出，仅由 `view-toggle.js` 在 `DOMContentLoaded` 后从 `localStorage` 恢复，导致首帧先按默认网格（卡片）渲染再切回列表形成 FOUC 闪烁；在 `head.html` 的 `<head>` 中、viewport meta 之后插入同步内联脚本，早于首帧渲染从 `localStorage`（键 `hugomedia-view` 与 `view-toggle.js` 的 `STORAGE_KEY` 一致）恢复 `data-view`，`viewToggle` 开启时输出；`view-toggle.js` 加键名同步注释。构建通过，输出 HTML 的 `<head>` 内联脚本位于 CSS 之前验证通过 | 修复 | `HugoMedia/layouts/_partials/head.html`、`HugoMedia/assets/js/features/view-toggle.js` |
 | 2026-12-26 | pin_all 全语言置顶徽标与 pin 本语言置顶徽标视觉区分：pin_all 徽标背景由品牌红改为紫色（color-mix #8B5CF6 75% 透明），pin 保持品牌红；`pin-value.html` 返回值新增 `all` 布尔字段，`card-xhs.html` 全语言置顶徽标追加 `xhs-pin--all` 修饰类，`xhs.css` 新增紫色背景规则；构建通过、中文首页三篇置顶文章徽标颜色实测符合预期 | 功能 | `HugoMedia/layouts/_partials/content/pin-value.html`、`HugoMedia/layouts/_partials/cards/card-xhs.html`、`HugoMedia/assets/css/styles/xhs.css` |
 | 2026-12-26 | 术语表清理：`glossary.md` 删除本项目自造说法（置顶/pin/pin_all/有效置顶值/方向互斥冷窗/页码±1语义/合成层钉化/固定层降级），仅保留公共领域与特定技术术语（data-no-swup/身份变换/滚动链/溢出滚动行为/根滚动容器/非模态浮层/滚动容器），新增「徽标（徽章）/ Badge」 | 文档 | `.project-flow/10-knowledge/glossary.md` |
