@@ -1,14 +1,14 @@
 # 阶段里程碑
 
-> 更新于：2026-12-26
+> 更新于：2026-12-28
 
 > 全局里程碑的权威记录。每个里程碑对应 OpenSpec 的一个或多个 change。
 
 ## M00 — 基础设施与多风格 CSS 预置
 
 - **目标**：完成该做的基础功能（Phase 0–3）与 5 风格 CSS 变量预置
-- **对应 change**：`m00-hugomedia-baseline`；补充小功能迭代 `m00-01-article-pdf-download`（文章页分享卡片下载 PDF）、`m00-02-pagefind-cli-config`（PageFind 站点目录命令行注入）、`m00-03-swup-containers-i18n`（swup 容器随 i18n 开关动态收敛）、`m00-04-article-pin-require-frontmatter`（文章置顶 `pin` 与强制 front matter `requireFrontMatter`）
-- **状态**：已归档 🗄️ 2026-12-16（功能层完成，风格接线仅 xhs）；补充迭代 `m00-01-` 已归档 🗄️ 2026-12-17、`m00-02-` 已归档 🗄️ 2026-12-18、`m00-03-` 已归档 🗄️ 2026-12-20、`m00-04-` 已归档 🗄️ 2026-12-25
+- **对应 change**：`m00-hugomedia-baseline`；补充小功能迭代 `m00-01-article-pdf-download`（文章页分享卡片下载 PDF）、`m00-02-pagefind-cli-config`（PageFind 站点目录命令行注入）、`m00-03-swup-containers-i18n`（swup 容器随 i18n 开关动态收敛）、`m00-04-article-pin-require-frontmatter`（文章置顶 `pin` 与强制 front matter `requireFrontMatter`）、`m00-05-no-cover-card-cycling-colors`（无封面卡片 5 色循环背景）
+- **状态**：已归档 🗄️ 2026-12-16（功能层完成，风格接线仅 xhs）；补充迭代 `m00-01-` 已归档 🗄️ 2026-12-17、`m00-02-` 已归档 🗄️ 2026-12-18、`m00-03-` 已归档 🗄️ 2026-12-20、`m00-04-` 已归档 🗄️ 2026-12-25、`m00-05-` 已归档 🗄️ 2026-12-28
 - **验收**：swup SPA / 多语言 / 搜索 / 无限滚动 / 评论 / 公式图表全部可用；xhs 风格完整接线
 - **完成日期**：2026-12-06
 

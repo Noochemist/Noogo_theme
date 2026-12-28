@@ -1,6 +1,6 @@
 # 项目路线图
 
-> 更新于：2026-12-26
+> 更新于：2026-12-28
 
 > 全局性的阶段规划写在这里。M 编号仅为规划标记，不是 OpenSpec 概念；
 > 对应 change 目录名须以两位数字前缀开头（如 `m00-`）。
@@ -10,7 +10,7 @@
 
 | 编号 | 主题 | 状态 | 对应 change |
 |---|---|---|---|
-| M00 | 基础设施与多风格 CSS 预置 | 已归档 🗄️ 2026-12-16（补充迭代已归档 🗄️ 2026-12-17、🗄️ 2026-12-18、🗄️ 2026-12-20、🗄️ 2026-12-25） | `m00-hugomedia-baseline`、`m00-01-article-pdf-download`、`m00-02-pagefind-cli-config`、`m00-03-swup-containers-i18n`、`m00-04-article-pin-require-frontmatter` |
+| M00 | 基础设施与多风格 CSS 预置 | 已归档 🗄️ 2026-12-16（补充迭代已归档 🗄️ 2026-12-17、🗄️ 2026-12-18、🗄️ 2026-12-20、🗄️ 2026-12-25、🗄️ 2026-12-28） | `m00-hugomedia-baseline`、`m00-01-article-pdf-download`、`m00-02-pagefind-cli-config`、`m00-03-swup-containers-i18n`、`m00-04-article-pin-require-frontmatter`、`m00-05-no-cover-card-cycling-colors` |
 | M01 | 非 xhs 风格模板接线 | 规划中 | `m01-style-template-wiring` |
 | M02 | 多风格切换验证与收尾 | 待验证 | `m02-style-verification` |
 | M03 | 测试体系与文档正式化 | 规划中 | `m03-testing-and-docs` |
