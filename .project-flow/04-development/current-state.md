@@ -1,6 +1,6 @@
 # 当前项目状态
 
-> 更新于：2026-12-27
+> 更新于：2026-12-28
 
 ## 概览
 
@@ -21,6 +21,7 @@
 
 ## 最近完成
 
+- 修复文言语言键 `zh-lit` 无效致菜单回退简体：`zh-lit` 非合法 BCP 47 标签（`lit` 为 3 字母、非脚本非区域），Hugo `language.Make("zh-lit")` 返回 Und、翻译文件以 `art-x-zh-lit` 前缀注册与查找键不匹配，i18n 查找落空回退默认语言 zh-hans（自首次添加文言起即存在，非后续改动引入）；改文言标准语言代码 `lzh`（ISO 639-3 Literary Chinese），`i18n/zh-lit.toml`→`lzh.toml`、`content/zh-lit/`→`content/lzh/`、`exampleSite/hugo.toml` 语言配置、`flag.html` 国旗映射、`comments.js` giscus 语言映射同步改 `lzh`。构建通过，lzh 页菜单显示繁体（首頁/文章/關於/編程/項目/合集）、`<html lang="lzh">`。详见 `08-sessions/26-1228/001-文言语言键zh-lit改lzh修复.md` 与 `04-development/fix/2026-12-28-文言语言键zh-lit无效回退简体.md`
 - requireFrontMatter 判定改按 title 字段：`has-front-matter.html` 由读原始文件（`os.ReadFile .File.Path` 判 front matter 块）改为 `.Params.title` 非空判定（零 I/O、无需读文件），`list-pages.html` 由 `partialCached` 改回普通 `partial`；「读文章精确但需 I/O vs 读标题零 I/O 但理论可被 cascade 注入 title」的取舍已写入代码注释，接受 cascade 风险。构建通过，临时造样验证仅含 date 无 title 的文章在列表与 RSS 均被过滤、含 title 文章保留。详见 `08-sessions/26-1227/001-requireFrontMatter改按title判定.md`
 - 修复模块挂载文章不受 `requireFrontMatter` 过滤：`has-front-matter.html` 读取路径由 `.File.Filename` 改为 `.File.Path`（挂载相对路径，项目根外挂载内容上 `os.ReadFile` 对绝对路径静默读空、被兜底为「有 front matter」故过滤失效），并仅取前 64 字符（`strings.Substr $raw 0 64`）；`list-pages.html` 改以 `.File.Path` 为键的 `partialCached` 跨列表只读一次。构建通过，临时造样验证无 front matter 文章在 RSS 与分节列表均被过滤。详见 `08-sessions/26-1226/009-挂载文章requireFrontMatter过滤失效修复.md` 与 `04-development/fix/2026-12-26-挂载文章requireFrontMatter过滤失效.md`
 - 修复视图切换后切语言列表布局闪烁：语言切换为整页导航触发整页刷新，而 `data-view`（网格/列表）是纯客户端状态、服务端不直出，仅由 `view-toggle.js` 在 `DOMContentLoaded` 后恢复，导致首帧先按默认网格（卡片）渲染再切回列表形成 FOUC 闪烁；在 `head.html` 的 `<head>` 中、viewport meta 之后插入同步内联脚本，早于首帧渲染从 `localStorage`（键 `hugomedia-view`）恢复 `data-view`。构建通过、输出 HTML 的 `<head>` 内联脚本位于 CSS 之前验证通过。详见 `08-sessions/26-1226/008-视图切换语言后列表布局闪烁修复.md` 与 `04-development/fix/2026-12-26-视图切换语言后列表布局闪烁修复.md`
