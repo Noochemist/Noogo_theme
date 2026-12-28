@@ -58,3 +58,4 @@
 | technologies/hugo-deprecated-api-migration.md | Hugo 弃用 API 迁移（LanguageCode / Sites） | Hugo Deprecated API Migration (LanguageCode / Sites) | technologies |
 | technologies/hugo-front-matter-detection-and-cascade.md | Hugo front matter 检测与 cascade 相互作用 | Hugo Front Matter Detection and the Cascade Mechanism | technologies |
 | technologies/hugo-i18n-language-key-bcp47-matching.md | Hugo i18n 语言键 BCP 47 匹配与回退 | Hugo i18n Language Key BCP 47 Matching and Fallback | technologies |
+| technologies/hugo-section-default-title-pluralization.md | Hugo 缺失 _index.md 的 section 默认标题复数化 | Hugo Section Default Title Pluralization | technologies |
