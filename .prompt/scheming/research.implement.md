@@ -115,7 +115,7 @@ research 曾担心 `partial (printf …)` 与 `layouts/home/` 冲突；实施把
 - `[params.styleOptions.*]`：xhs（gridColumns/cardRatio/showCategoryBar）、zhihu（showHotList/answerCollaps）、medium（stickyToc/maxContentWidth）、quora（showRightRail）、wechat（maxContentWidth/showAuthorBar）——预置。
 - `[params.dark] defaultMode="auto"`；`[params.share].platforms`（见十三）。
 - 菜单：顶层 `[[menu.main]]`（identifier/name/pageRef/weight），`nav-xhs.html` 与 `sidebar-xhs.html` 遍历 `site.Menus.main`；新增合集/推荐/项目可选条目默认注释。
-- **图标动态加载**：两级回退——先取 `resources.Get (printf "icons/%s/%s.svg" $style .Identifier)`（风格专属），缺失回退 `resources.Get (printf "icons/nav/%s.svg" .Identifier)`（通用图标），均缺失静默跳过。`assets/icons/nav/` 按 identifier 命名通用图标（home/posts/about/collects/projects/recommends/coding），`nav/{style}/` 存风格专属（为空时自动回退通用）；`openicons/` 为候选库；当前 xhs 用 Tabler。
+- **图标动态加载**：三级回退——先取 `resources.Get (printf "icons/%s/%s.svg" $style .Identifier)`（风格专属），缺失回退 `resources.Get (printf "icons/nav/%s.svg" .Identifier)`（通用图标），再缺失回退 `resources.Get "icons/nav/default.svg"`（默认占位图标）。`assets/icons/nav/` 按 identifier 命名通用图标（home/posts/about/collects/projects/recommends/coding），`nav/{style}/` 存风格专属（为空时自动回退通用），`nav/default.svg` 为无图标菜单项的统一占位；`openicons/` 为候选库；当前 xhs 用 Tabler。
 - Front matter（archetypes/default.md）：`date / created / published / draft`；模板读发布用 `.PublishDate`，不自定义 `.Params.published`（会被内核消费）。
 
 ## 六、多语言

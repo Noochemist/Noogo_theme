@@ -1,9 +1,10 @@
 # 重要变更索引
 
-> 更新于：2026-12-28
+> 更新于：2026-12-29
 
 | 日期 | 变更 | 类型 | 关联 |
 |---|---|---|---|
+| 2026-12-29 | 导航图标三级回退默认占位：`assets/icons/nav/` 新增 `default.svg`（Tabler circle，统一 24×24/`currentColor`/线宽 2 的中性占位图标）；`sidebar-xhs.html` 菜单图标回退由两级扩为三级——先 `icons/nav/{style}/{identifier}.svg`（风格专属）→ 再 `icons/nav/{identifier}.svg`（通用）→ 最后 `icons/nav/default.svg`（默认占位），保证新增无图标菜单项也有统一占位图标、不破坏导航对齐；`hugo.toml` 图标目录注释与 `.prompt` 编码约定同步改三级。构建通过（临时无图标菜单项验证 default.svg 正确内联后移除） | 功能 | `HugoMedia/assets/icons/nav/default.svg`、`HugoMedia/layouts/_partials/sidebar-xhs.html`、`HugoMedia/hugo.toml` |
 | 2026-12-28 | 首页导航栏新增 7 个菜单项（日记/教程/炼心/读书/画画/筋骨/秘笈，对应 diary/tutorial/noochemistry/reading/art/workout/secret）：`hugo.toml` 追加 7 个 `[[menu.main]]` 条目（weight 70~130，位于 coding(35) 之后）；`assets/icons/nav/` 新增 7 个统一规范图标（24×24、`currentColor`，Tabler book-2/books/book/brush/yoga/yin-yang，其中 `noochemistry.svg` 由 256×256 硬编码 `#E8531F` 修正并放大 1.35 倍、`stroke-width` 降至 1.2，`secret` 取 yin-yang 太极阴阳、`workout` 取 yoga 练功姿态）；六语言 i18n 追加 7 键，按「优先汉字或汉字音译」规则翻译。构建通过，首页菜单与图标正常渲染 | 功能 | `HugoMedia/hugo.toml`、`HugoMedia/i18n/zh-hans.toml`、`en.toml`、`lzh.toml`、`ja.toml`、`ko.toml`、`vi.toml`、`HugoMedia/assets/icons/nav/` |
 | 2026-12-28 | 修复面包屑第二级显示复数 `Codings`：`coding/` section 目录缺 `_index.md`，Hugo 对目录名自动「去尾缀 + 复数化」生成默认 `.Title`/`.LinkTitle`（`coding` → `Codings`），面包屑第二级取 section 页 `.LinkTitle` 故显示复数、与左侧导航（`site.Menus.main` + i18n）不一致；为三语言 `coding/` 目录各补建 `_index.md` 显式声明 title（en `Coding` / zh-hans `编程` / lzh `編程`）。构建通过，三语言面包屑第二级与左侧导航一致 | 修复 | `HugoMedia/exampleSite/content/en/coding/_index.md`、`content/zh-hans/coding/_index.md`、`content/lzh/coding/_index.md` |
 | 2026-12-28 | 归档 change `m00-05-no-cover-card-cycling-colors`（无封面卡片 5 色循环背景：浅色主题下无封面文章卡片的文字排版封面按 `.xhs-grid > .xhs-card:nth-child(5n+k)` 循环 5 色半透明渐变，暗色主题统一深底不循环，card-cover-placeholder 能力规格并入主规格 `openspec/specs/card-cover-placeholder/`） | 工具 | `openspec/changes/archive/2026-12-28-m00-05-no-cover-card-cycling-colors/`、`HugoMedia/assets/css/styles/xhs.css` |

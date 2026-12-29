@@ -55,12 +55,13 @@ layouts/
 - **语言切换目标解析（`_partials/pages/lang-target.html`）**：切换菜单遍历 `hugo.Sites`，各目标语言链接由 `lang-target` 三级解析——① `.AllTranslations` 自动配对（同 `translationKey` 或同相对路径）；② 未命中按「文件路径去扩展名 + 目标站点 `GetPage`」兜底（束内页 `posts/x/index.md` 退为 `posts/x`，同路径命中束或平铺 `posts/x.md`），兼容异构对译（示例站 `guwen-yueyanglou`/`holmes-study-in-scarlet` 即 zh-hans 束、余语言平铺）；③ 仍无 → 该语言首页。**目标确定可预期：有对应文章跳对应文章页、无对应跳首页**。
 - **对译约定**：优先保持两语相对路径一致（自动配对即命中）；**同 basename 的束↔平铺异构（`index.md` ↔ `.md`）亦属自动配对范畴、无需 `translationKey`**；仅当文件名不同的语义对译才须显式加 `translationKey`，否则自动配对与结构兜底都无法识别、会落回首页。
 
-### 3.1 导航图标（通用 + 风格专属两层回退）
+### 3.1 导航图标（风格专属 + 通用 + 默认三级回退）
 - `assets/icons/nav/` 存**所有风格通用**图标，文件名 = 菜单项 `identifier`（home/posts/about/coding/…）。
-- 风格专属图标存 `assets/icons/nav/{style}/`（如 `nav/xhs/`）；**两级回退**：先取 `icons/nav/{style}/{identifier}.svg`，缺失回退 `icons/nav/{identifier}.svg`，均缺失静默跳过。
+- 风格专属图标存 `assets/icons/nav/{style}/`（如 `nav/xhs/`）；**三级回退**：先取 `icons/nav/{style}/{identifier}.svg`，缺失回退 `icons/nav/{identifier}.svg`，再缺失回退 `icons/nav/default.svg`（默认占位图标，保证新增无图标菜单项也有统一占位）。
   ```go
   $icon := resources.Get (printf "icons/nav/%s/%s.svg" $style .Identifier)
   {{- if not $icon }}{{ $icon = resources.Get (printf "icons/nav/%s.svg" .Identifier) }}{{ end }}
+  {{- if not $icon }}{{ $icon = resources.Get "icons/nav/default.svg" }}{{ end }}
   ```
 - 统一 Tabler 描边图标（`stroke="currentColor"`）；`openicons/` 为候选库（tabler/lucide/bootstrap/heroicons/feather），选中后复制进 `nav/`（通用）或 `nav/{style}/`（专属）。
 - 内联尺寸由 CSS `.menu-ico svg { width/height:1.15em }` 覆盖源 SVG。
