@@ -60,3 +60,4 @@
 | technologies/hugo-i18n-language-key-bcp47-matching.md | Hugo i18n 语言键 BCP 47 匹配与回退 | Hugo i18n Language Key BCP 47 Matching and Fallback | technologies |
 | technologies/hugo-section-default-title-pluralization.md | Hugo 缺失 _index.md 的 section 默认标题复数化 | Hugo Section Default Title Pluralization | technologies |
 | technologies/markmap-capabilities-and-api.md | Markmap 可配置能力与 API | Markmap Configurable Capabilities and API | technologies |
+| technologies/css-box-decoration-break.md | CSS 文字折行背景 | CSS box-decoration-break | technologies |
