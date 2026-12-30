@@ -31,4 +31,4 @@
 | `26-1227/` | 2 | requireFrontMatter 判定改按 title 字段（001）；修正 theme 缩进归属并补全 README 功能说明（002） |
 | `26-1228/` | 5 | 文言语言键 zh-lit 改 lzh 修复（001）；无封面卡片循环色建议（002）；无封面卡片循环色实现 propose+apply（003）；面包屑第二级来源调研与 coding 目录补齐（004）；新增 7 个首页导航菜单项（005） |
 | `26-1229/` | 4 | 导航图标三级回退默认占位（001）；propose m00-06-markdown-mindmap（002）；mindmap 控制按钮与全宽扩展（003）；xhs 卡片重构与 lead/desc 封面、置顶下层与图片封面行内文字底（004） |
-| `26-1230/` | 4 | propose m00-07-article-dates-pin-frontmatter（001）；apply m00-07（002）；archive m00-07（003）；修正「更新」字段改自定义名 updated 消除 [frontmatter] 站点级配置依赖（004） |
+| `26-1230/` | 7 | propose m00-07-article-dates-pin-frontmatter（001）；apply m00-07（002）；archive m00-07（003）；修正「更新」字段改自定义名 updated 消除 [frontmatter] 站点级配置依赖（004）；修正文章字数统计与窄屏抽屉点击拦截/左滑收起（005）；修正抽屉左滑灵敏度与触屏按压/边框残留高亮（006）；修正文章字数统计精确到字（007） |

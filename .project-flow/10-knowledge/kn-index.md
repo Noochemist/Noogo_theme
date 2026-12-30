@@ -27,7 +27,7 @@
 
 # 知识库索引
 
-> 更新于：2026-12-29
+> 更新于：2026-12-30
 
 > 对话中产生的技术原理与术语记录于此，均给出中英文名称。
 
@@ -61,3 +61,4 @@
 | technologies/hugo-section-default-title-pluralization.md | Hugo 缺失 _index.md 的 section 默认标题复数化 | Hugo Section Default Title Pluralization | technologies |
 | technologies/markmap-capabilities-and-api.md | Markmap 可配置能力与 API | Markmap Configurable Capabilities and API | technologies |
 | technologies/css-box-decoration-break.md | CSS 文字折行背景 | CSS box-decoration-break | technologies |
+| technologies/hugo-word-count-methods.md | Hugo 字数统计方法（WordCount / FuzzyWordCount / countwords） | Hugo Word Count Methods (WordCount / FuzzyWordCount / countwords) | technologies |
